@@ -121,6 +121,10 @@ public class Fan : MonoBehaviour, IHasArt
     Vector2 Dir => direction.normalized;
     Vector2 Center => (Vector2)transform.position + Dir * (reach * 0.5f);
     Vector2 Size => Mathf.Abs(Dir.y) > Mathf.Abs(Dir.x) ? new Vector2(width, reach) : new Vector2(reach, width);
+    // The box of moving air, for effects (FanHazeFx).
+    public Vector2 AirCenter => Center;
+    public Vector2 AirSize => Size;
+    public Vector2 AirDirection => Dir;
 
     void FixedUpdate()
     {
