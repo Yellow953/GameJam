@@ -13,7 +13,8 @@ public class Wire : MonoBehaviour
     [SerializeField, Min(0.5f)] float length = 5f;
     [SerializeField] float speed = 6f;
     [SerializeField] float touchRadius = 0.25f;
-    [SerializeField] Color color = new(1f, 0.7f, 0.28f);
+    [Tooltip("How tall the wire art is drawn, in world units. Purely visual.")]
+    [SerializeField, Min(0.1f)] float artWidth = 0.6f;
 
     public float Speed => speed;
     public float Length => length;
@@ -40,12 +41,27 @@ public class Wire : MonoBehaviour
         line.positionCount = 2;
         line.SetPosition(0, Vector3.zero);
         line.SetPosition(1, end);
-        line.startColor = line.endColor = color;
+        DrawArt(line);
 
         var edge = GetComponent<EdgeCollider2D>();
         edge.isTrigger = true;
         edge.edgeRadius = touchRadius;
         edge.points = new[] { Vector2.zero, end };
+    }
+
+    // Repeats the art (Resources/Wire) along the line without stretching it. The texture is set to
+    // mirror horizontally, so each repeat joins the last without a seam.
+    void DrawArt(LineRenderer line)
+    {
+        var material = Resources.Load<Material>("Wire");
+        if (!material || !material.mainTexture) return;
+        var texture = material.mainTexture;
+        line.sharedMaterial = material;
+        line.widthMultiplier = artWidth;
+        line.numCapVertices = 0;
+        line.startColor = line.endColor = Color.white;
+        line.textureMode = LineTextureMode.Tile;
+        line.textureScale = new Vector2(texture.height / (artWidth * texture.width), 1f);
     }
 
     void OnTriggerEnter2D(Collider2D other) => TryCatch(other);
