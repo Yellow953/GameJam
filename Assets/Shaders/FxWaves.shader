@@ -1,8 +1,9 @@
-// Current in a wire, drawn like an oscilloscope: three glowing sine waves (cyan, purple, green) weaving
-// round a faint centre line, travelling along the wire, with soft swells of light moving through them.
-// Drawn additively over the wire on a strip (a LineRenderer): u runs along it, v across. The script moves
-// everything with _Phase (units travelled, signed), so the flow follows the rider and reverses smoothly.
-// Both ends fade in so the waves don't start or stop abruptly.
+// A wire drawn like an oscilloscope: three glowing lines (cyan, purple, green) round a faint centre line,
+// each bending like a plucked string (two sine shapes in place, swelling and shrinking at different
+// rates, so the line flexes rather than scrolls), with soft swells of light drifting along through them.
+// Drawn additively on a strip (a LineRenderer): u runs along it, v across. The script drives the bending
+// with _WaveTime and the swells with _Phase (units travelled, signed), so it can slow both down when
+// nobody's on the wire. Both ends fade in so the lines don't start or stop abruptly.
 Shader "GameJam/Fx Waves"
 {
     Properties
@@ -13,7 +14,8 @@ Shader "GameJam/Fx Waves"
         [HDR] _ColorC ("Wave 3", Color) = (0.35, 1.3, 0.6, 1)
         _Length ("Length along the strip (world units)", Float) = 1
         _Width ("Width across the strip (world units)", Float) = 0.75
-        _Phase ("How far the flow has moved (units, signed)", Float) = 0
+        _Phase ("How far the swells of light have moved (units, signed)", Float) = 0
+        _WaveTime ("How far the bending has got (set by script)", Float) = 0
         _PulseSpacing ("Distance between swells of light (units)", Float) = 1.6
         _Intensity ("Brightness", Float) = 1
     }
@@ -47,7 +49,7 @@ Shader "GameJam/Fx Waves"
 
             CBUFFER_START(UnityPerMaterial)
                 half4 _ColorA, _ColorB, _ColorC;
-                float _Length, _Width, _Phase, _PulseSpacing, _Intensity;
+                float _Length, _Width, _Phase, _WaveTime, _PulseSpacing, _Intensity;
             CBUFFER_END
 
             Varyings vert(Attributes input)
@@ -59,16 +61,16 @@ Shader "GameJam/Fx Waves"
                 return output;
             }
 
-            // Glow of one sine wave at this point: a thin bright core and a soft halo around it, by the
-            // distance to the curve (corrected for its slope so steep parts aren't thinner).
-            // amp: height (units), wavelength (units), drift: how fast it travels relative to the flow,
-            // wobble: its own sway over time, offset: where along it starts.
-            float Wave(float x, float y, float amp, float wavelength, float drift, float wobble, float offset)
+            // Glow of one bending line at this point: a thin bright core and a soft halo around it, by the
+            // distance to the curve (corrected for its slope so steep parts aren't thinner). The curve is two
+            // sine shapes that stay in place (wavelengths l1, l2 in units, offsets o1, o2) with heights
+            // swinging back and forth at rates w1, w2 - a vibrating string, not a moving one.
+            float Line(float x, float y, float amp, float l1, float l2, float o1, float o2, float w1, float w2)
             {
-                float k = TWO_PI / wavelength;
-                float arg = k * (x - _Phase * drift) + _Time.y * wobble + offset;
-                float curve = amp * sin(arg);
-                float slope = amp * k * cos(arg);
+                float k1 = TWO_PI / l1, k2 = TWO_PI / l2;
+                float a1 = amp * sin(_WaveTime * w1 + o2), a2 = amp * 0.55 * sin(_WaveTime * w2 + o1 * 1.7);
+                float curve = a1 * sin(k1 * x + o1) + a2 * sin(k2 * x + o2);
+                float slope = a1 * k1 * cos(k1 * x + o1) + a2 * k2 * cos(k2 * x + o2);
                 float d = abs(y - curve) / sqrt(1.0 + slope * slope);
                 float core = exp(-d * d / (2.0 * 0.016 * 0.016));
                 float halo = exp(-d / 0.06) * 0.45;
@@ -81,9 +83,9 @@ Shader "GameJam/Fx Waves"
                 float y = (input.uv.y - 0.5) * _Width;
                 float rim = _Width * 0.5;
 
-                float3 colour = _ColorA.rgb * Wave(x, y, rim * 0.62, 1.5, 1.0, 1.3, 0.0)
-                              + _ColorB.rgb * Wave(x, y, rim * 0.48, 2.3, 0.7, -0.9, 2.1) * 0.8
-                              + _ColorC.rgb * Wave(x, y, rim * 0.32, 3.1, 1.3, 0.6, 4.2) * 0.7;
+                float3 colour = _ColorA.rgb * Line(x, y, rim * 0.6, 1.6, 2.9, 0.0, 1.1, 2.1, 3.3)
+                              + _ColorB.rgb * Line(x, y, rim * 0.5, 2.4, 1.3, 2.1, 0.4, 1.7, 2.9) * 0.8
+                              + _ColorC.rgb * Line(x, y, rim * 0.38, 3.2, 1.9, 4.2, 2.7, 2.5, 1.3) * 0.7;
 
                 // The faint centre line the waves weave round.
                 float centre = exp(-y * y / (2.0 * 0.012 * 0.012)) + exp(-abs(y) / 0.05) * 0.3;

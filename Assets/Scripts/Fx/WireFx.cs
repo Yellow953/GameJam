@@ -2,9 +2,10 @@ using System.Linq;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// Current in a wire while someone rides it: glowing sine waves (cyan, purple, green) with soft swells of
-// light flowing along it in the rider's direction (fading in and out as they get on and off), sparks
-// coming off the rider, and a little crackle of sparks each time a swell reaches the end of the wire. Adds itself to every wire as a level loads. Delete this
+// Every wire drawn as glowing lines (cyan, purple, green) bending like vibrating strings, with soft swells
+// of light drifting along (Shaders/FxWaves), in place of the plain wire drawing. Idle it moves slowly and
+// dimly; while someone rides it, it bends faster and brighter and the light flows the rider's way, with
+// sparks coming off the rider and a little crackle each time a swell reaches the end of the wire. Adds itself to every wire as a level loads. Delete this
 // file (or revert its commit) to remove it.
 public class WireFx : MonoBehaviour
 {
@@ -22,17 +23,20 @@ public class WireFx : MonoBehaviour
     }
 
     static readonly int LengthId = Shader.PropertyToID("_Length"), WidthId = Shader.PropertyToID("_Width"),
-        PhaseId = Shader.PropertyToID("_Phase"), SpacingId = Shader.PropertyToID("_PulseSpacing");
+        PhaseId = Shader.PropertyToID("_Phase"), WaveTimeId = Shader.PropertyToID("_WaveTime"),
+        SpacingId = Shader.PropertyToID("_PulseSpacing"), IntensityId = Shader.PropertyToID("_Intensity");
     // The waves' colours, for the sparks.
     static readonly Color[] Tech = { new(0.45f, 0.9f, 1f), new(0.75f, 0.55f, 1f), new(0.5f, 1f, 0.7f) };
-    const float FlowSpeed = 4.5f, PulseSpacing = 1.6f, Width = 0.75f; // units per second; units between swells; across
+    const float PulseSpacing = 1.6f, Width = 0.75f; // units between swells; across
+    // Idle vs ridden: how fast the light drifts (units per second), how fast the lines bend, how bright.
+    const float IdleFlow = 0.5f, RiddenFlow = 4.5f, IdleBend = 0.35f, RiddenBend = 1.6f, IdleBrightness = 0.5f;
 
     Wire wire;
     PlayerController[] players;
     LineRenderer current;
     MaterialPropertyBlock block;
     ParticleSystem sparks;
-    float strength, heading = 1f, lastAlong, carry, phase;
+    float strength, heading = 1f, lastAlong, carry, phase, waveTime;
     int pulsesAtStart, pulsesAtEnd;
 
     void Start()
@@ -52,7 +56,9 @@ public class WireFx : MonoBehaviour
         current.sortingLayerID = line.sortingLayerID;
         current.sortingOrder = line.sortingOrder + 1;
         current.numCapVertices = 0;
-        current.enabled = false;
+        line.enabled = false; // the waves are the wire's look now
+        waveTime = Random.Range(0f, 100f); // so wires don't all bend in step
+        phase = Random.Range(0f, PulseSpacing);
         block = new MaterialPropertyBlock();
         sparks = Fx.Sparks(transform, line.sortingOrder + 2);
     }
@@ -67,17 +73,19 @@ public class WireFx : MonoBehaviour
             if (Mathf.Abs(along - lastAlong) > 0.001f) heading = Mathf.Sign(along - lastAlong);
             lastAlong = along;
         }
-        strength = Mathf.MoveTowards(strength, rider ? 1f : 0f, (rider ? 6f : 3f) * Time.deltaTime);
+        strength = Mathf.MoveTowards(strength, rider ? 1f : 0f, (rider ? 3f : 1.2f) * Time.deltaTime);
 
-        current.enabled = strength > 0f;
-        if (!current.enabled) return;
-        phase += heading * FlowSpeed * Time.deltaTime;
-        current.startColor = current.endColor = new Color(1f, 1f, 1f, strength);
+        // Eased so it speeds up and settles back down smoothly.
+        float activity = strength * strength * (3f - 2f * strength);
+        phase += heading * Mathf.Lerp(IdleFlow, RiddenFlow, activity) * Time.deltaTime;
+        waveTime += Mathf.Lerp(IdleBend, RiddenBend, activity) * Time.deltaTime;
         current.GetPropertyBlock(block);
         block.SetFloat(LengthId, wire.Length);
         block.SetFloat(WidthId, Width);
         block.SetFloat(PhaseId, phase);
         block.SetFloat(SpacingId, PulseSpacing);
+        block.SetFloat(WaveTimeId, waveTime);
+        block.SetFloat(IntensityId, Mathf.Lerp(IdleBrightness, 1f, activity));
         current.SetPropertyBlock(block);
         CrackleAtEnds();
 
