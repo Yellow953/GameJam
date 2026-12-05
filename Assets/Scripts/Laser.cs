@@ -29,6 +29,13 @@ public class Laser : MonoBehaviour
 
     public bool IsOn { get; private set; }
     public bool IsWarning { get; private set; }
+    // For effects (LaserFx): the beam's size and colour, where its emitter lights are, and how far through
+    // the warning it is (0 at the start, 1 as it fires).
+    public float Length => length;
+    public float Thickness => thickness;
+    public Color Colour => color;
+    public SpriteRenderer[] Lights => lights;
+    public float Charge => IsWarning && warnTime > 0f ? Mathf.Clamp01((Mathf.Repeat(clock, offTime + warnTime + onTime) - offTime) / warnTime) : IsOn ? 1f : 0f;
 
     LevelManager level;
     float clock;
