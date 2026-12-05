@@ -24,9 +24,35 @@ public class Plug : MonoBehaviour
 
     void Awake()
     {
+        UsePlugArt();
         if (!socketRenderer) return;
         socketIdleColor = socketRenderer.color;
         UseSocketArt();
+    }
+
+    bool IsPositive => owner && owner.Ability == PlayerAbility.Dash;
+
+    // The body colour of the plug drawings.
+    Color DrawnColor => IsPositive ? new Color32(243, 165, 0, 255) : new Color32(83, 45, 115, 255);
+
+    // Replaces the plug's plain shapes with its drawing, flipped so the prongs point down.
+    void UsePlugArt()
+    {
+        var body = transform.Find("Body");
+        if (!owner || !body || !body.TryGetComponent(out SpriteRenderer plain)) return;
+        // The pivot is the middle of the drawn body, so it sits where the old body did.
+        var sprite = ArtSprites.Get(IsPositive ? "PlugPositive" : "PlugNegative", 0.5f, new Vector2(0.5f, 154f / 410f));
+        if (!sprite) return;
+
+        foreach (var shape in GetComponentsInChildren<SpriteRenderer>()) shape.enabled = false;
+        var art = new GameObject("Art").AddComponent<SpriteRenderer>();
+        art.transform.SetParent(transform, false);
+        art.sprite = sprite;
+        art.flipY = true;
+        art.sharedMaterial = plain.sharedMaterial;
+        art.sortingLayerID = plain.sortingLayerID;
+        art.sortingOrder = plain.sortingOrder;
+        plain.color = DrawnColor; // the cable takes its colour from the body
     }
 
     // Draws the socket face, tinted with the socket's colour, and shrinks its +/- mark to fit between
@@ -36,8 +62,10 @@ public class Plug : MonoBehaviour
         var face = ArtSprites.Get("SocketFace", 1f, new Vector2(0.5f, 0.5f));
         if (!face) return;
         socketRenderer.sprite = face;
-        // The drawing is shaded, so brighten the tint to keep the two sockets easy to tell apart.
-        socketIdleColor = Color.Lerp(socketIdleColor, Color.white, 0.25f);
+        // Match the socket and its lead to the colour of the plug that goes in it.
+        if (owner) socketIdleColor = DrawnColor;
+        var lead = socketRenderer.transform.parent.Find("Cable");
+        if (owner && lead && lead.TryGetComponent(out SpriteRenderer leadRenderer)) leadRenderer.color = DrawnColor;
         socketRenderer.color = socketIdleColor;
 
         foreach (Transform part in socketRenderer.transform.parent)
