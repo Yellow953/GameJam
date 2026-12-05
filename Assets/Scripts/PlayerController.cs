@@ -1,0 +1,253 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+public enum PlayerAbility { Dash, DoubleJump }
+
+// One of the two players: run, jump, its own ability (dash or double jump), and riding wires.
+[RequireComponent(typeof(Rigidbody2D), typeof(CircleCollider2D))]
+public class PlayerController : MonoBehaviour
+{
+    [System.Serializable]
+    public struct Controls
+    {
+        public Key left, right, jump, ability;
+    }
+
+    [SerializeField] PlayerAbility ability = PlayerAbility.Dash;
+    [SerializeField] Controls keys = new() { left = Key.A, right = Key.D, jump = Key.W, ability = Key.LeftShift };
+    [Tooltip("Which connected gamepad also controls this player. -1 = keyboard only.")]
+    [SerializeField] int gamepadIndex = 0;
+
+    [Header("Movement")]
+    [SerializeField] float moveSpeed = 6f;
+    [SerializeField] float groundAcceleration = 60f;
+    [SerializeField] float airAcceleration = 35f;
+    [SerializeField] float jumpVelocity = 10f;
+    [SerializeField] float coyoteTime = 0.1f;
+    [SerializeField] float jumpBufferTime = 0.12f;
+    [SerializeField] float fallOutY = -8f;
+
+    [Header("Abilities")]
+    [SerializeField] float dashSpeed = 20f;
+    [SerializeField] float dashDuration = 0.18f;
+    [Tooltip("Extra jumps in the air when the ability is Double Jump.")]
+    [SerializeField] int extraJumps = 1;
+
+    [Header("Wires")]
+    [Tooltip("Seconds before the wire you just left can grab you again.")]
+    [SerializeField] float wireRegrabDelay = 0.35f;
+
+    public PlayerAbility Ability => ability;
+    public bool IsGrounded { get; private set; }
+    public bool IsOnWire => wire;
+
+    Rigidbody2D body;
+    CircleCollider2D circle;
+    Vector2 spawnPoint;
+    float gravityScale;
+    float moveInput, facing = 1f;
+    float coyoteTimer, jumpBufferTimer, dashTimer;
+    int airJumpsLeft;
+    bool dashAvailable;
+    Wire wire, lastWire;
+    float wireDistance, wireHeading, regrabTime;
+
+    void Awake()
+    {
+        body = GetComponent<Rigidbody2D>();
+        circle = GetComponent<CircleCollider2D>();
+        circle.sharedMaterial = new PhysicsMaterial2D("Player") { friction = 0f };
+        gravityScale = body.gravityScale;
+        spawnPoint = body.position;
+    }
+
+    void Update()
+    {
+        moveInput = ReadMove();
+        if (moveInput != 0f) facing = Mathf.Sign(moveInput);
+        if (JumpPressed()) jumpBufferTimer = jumpBufferTime;
+        bool abilityPressed = AbilityPressed();
+
+        jumpBufferTimer -= Time.deltaTime;
+        coyoteTimer -= Time.deltaTime;
+
+        if (transform.position.y < fallOutY) Respawn();
+
+        // On a wire the ability is the only way off.
+        if (wire)
+        {
+            if (ability == PlayerAbility.DoubleJump && jumpBufferTimer > 0f)
+            {
+                LeaveWire();
+                Jump(); // the air jump is still there for a double jump off the wire
+            }
+            else if (ability == PlayerAbility.Dash && abilityPressed)
+            {
+                LeaveWire();
+                StartDash();
+            }
+            return;
+        }
+
+        if (jumpBufferTimer > 0f)
+        {
+            if (coyoteTimer > 0f) Jump();
+            else if (ability == PlayerAbility.DoubleJump && airJumpsLeft > 0)
+            {
+                airJumpsLeft--;
+                Jump();
+            }
+        }
+        if (abilityPressed && ability == PlayerAbility.Dash && dashAvailable && dashTimer <= 0f) StartDash();
+    }
+
+    void FixedUpdate()
+    {
+        if (wire)
+        {
+            RideWire(Time.fixedDeltaTime);
+            return;
+        }
+
+        IsGrounded = body.linearVelocity.y <= 0.01f && CheckGround();
+        if (IsGrounded)
+        {
+            coyoteTimer = coyoteTime;
+            airJumpsLeft = extraJumps;
+            dashAvailable = true;
+        }
+
+        if (dashTimer > 0f)
+        {
+            dashTimer -= Time.fixedDeltaTime;
+            if (dashTimer <= 0f) EndDash();
+            return;
+        }
+
+        var v = body.linearVelocity;
+        v.x = Mathf.MoveTowards(v.x, moveInput * moveSpeed, (IsGrounded ? groundAcceleration : airAcceleration) * Time.fixedDeltaTime);
+        body.linearVelocity = v;
+    }
+
+    bool CheckGround()
+    {
+        var b = circle.bounds;
+        foreach (var hit in Physics2D.OverlapBoxAll(new Vector2(b.center.x, b.min.y - 0.05f), new Vector2(b.size.x * 0.6f, 0.1f), 0f))
+            if (hit != circle && !hit.isTrigger) return true; // level geometry or the other player
+        return false;
+    }
+
+    void Jump()
+    {
+        jumpBufferTimer = 0f;
+        coyoteTimer = 0f;
+        body.linearVelocity = new Vector2(body.linearVelocity.x, jumpVelocity);
+    }
+
+    void StartDash()
+    {
+        dashAvailable = false;
+        dashTimer = dashDuration;
+        float direction = moveInput != 0f ? Mathf.Sign(moveInput) : facing;
+        body.gravityScale = 0f;
+        body.linearVelocity = new Vector2(direction * dashSpeed, 0f);
+    }
+
+    void EndDash()
+    {
+        dashTimer = 0f;
+        body.gravityScale = gravityScale;
+        body.linearVelocity = new Vector2(body.linearVelocity.x * 0.4f, 0f);
+    }
+
+    public void TryRideWire(Wire target)
+    {
+        if (wire || (target == lastWire && Time.time < regrabTime)) return;
+
+        wire = target;
+        wireDistance = target.ClosestDistance(body.position);
+        wireHeading = wireDistance < target.Length * 0.5f ? 1f : -1f; // head for the far end first
+        dashTimer = 0f;
+        IsGrounded = false;
+        airJumpsLeft = extraJumps; // catching a wire refreshes your ability, so wires can be chained
+        dashAvailable = true;
+        body.bodyType = RigidbodyType2D.Kinematic;
+        body.linearVelocity = Vector2.zero;
+    }
+
+    // Back and forth between the ends until the player uses their ability.
+    void RideWire(float dt)
+    {
+        wireDistance += wireHeading * wire.Speed * dt;
+        if (wireDistance >= wire.Length)
+        {
+            wireDistance = wire.Length;
+            wireHeading = -1f;
+        }
+        else if (wireDistance <= 0f)
+        {
+            wireDistance = 0f;
+            wireHeading = 1f;
+        }
+        body.MovePosition(wire.PointAt(wireDistance));
+    }
+
+    void LeaveWire()
+    {
+        Vector2 velocity = wire.Direction * (wireHeading * wire.Speed);
+        lastWire = wire;
+        regrabTime = Time.time + wireRegrabDelay;
+        wire = null;
+
+        body.bodyType = RigidbodyType2D.Dynamic;
+        body.gravityScale = gravityScale;
+        body.linearVelocity = velocity;
+        coyoteTimer = 0f;
+    }
+
+    public void Respawn()
+    {
+        wire = null;
+        dashTimer = 0f;
+        body.bodyType = RigidbodyType2D.Dynamic;
+        body.gravityScale = gravityScale;
+        body.linearVelocity = Vector2.zero;
+        body.position = spawnPoint;
+        transform.position = spawnPoint;
+    }
+
+    Gamepad Pad => gamepadIndex >= 0 && gamepadIndex < Gamepad.all.Count ? Gamepad.all[gamepadIndex] : null;
+
+    float ReadMove()
+    {
+        float x = 0f;
+        var kb = Keyboard.current;
+        if (kb != null)
+        {
+            if (kb[keys.left].isPressed) x -= 1f;
+            if (kb[keys.right].isPressed) x += 1f;
+        }
+        var pad = Pad;
+        if (pad != null)
+        {
+            float stick = pad.leftStick.x.ReadValue() + pad.dpad.x.ReadValue();
+            if (Mathf.Abs(stick) > 0.3f) x = Mathf.Sign(stick);
+        }
+        return x;
+    }
+
+    bool JumpPressed()
+    {
+        var kb = Keyboard.current;
+        var pad = Pad;
+        return (kb != null && kb[keys.jump].wasPressedThisFrame) || (pad != null && pad.buttonSouth.wasPressedThisFrame);
+    }
+
+    bool AbilityPressed()
+    {
+        var kb = Keyboard.current;
+        var pad = Pad;
+        return (kb != null && keys.ability != Key.None && kb[keys.ability].wasPressedThisFrame)
+            || (pad != null && (pad.buttonWest.wasPressedThisFrame || pad.rightShoulder.wasPressedThisFrame));
+    }
+}
