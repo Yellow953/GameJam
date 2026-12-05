@@ -205,6 +205,16 @@ public class PlayerController : MonoBehaviour
         coyoteTimer = 0f;
     }
 
+    // Stops this player for good (game over). Reloading the scene brings it back.
+    public void Freeze(Vector2 position)
+    {
+        enabled = false; // no more input or fall-out respawn
+        wire = null;
+        body.linearVelocity = Vector2.zero;
+        body.simulated = false; // no gravity, collisions or wire triggers
+        transform.position = position;
+    }
+
     public void Respawn()
     {
         wire = null;
