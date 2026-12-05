@@ -32,6 +32,7 @@ Material:
     - _Core: 0.6
     - _Length: 1
     - _Noise: 1
+    - _Phase: 0
     - _Pulse: 0
     - _PulseSpacing: 1.5
     - _PulseWidth: 0.5
