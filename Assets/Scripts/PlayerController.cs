@@ -145,7 +145,8 @@ public class PlayerController : MonoBehaviour
         var b = circle.bounds;
         floorSpeed = 0f;
         foreach (var hit in Physics2D.OverlapBoxAll(new Vector2(b.center.x, b.min.y - 0.05f), new Vector2(b.size.x * 0.6f, 0.1f), 0f))
-            if (hit != circle && !hit.isTrigger) // level geometry or the other player
+            // Level geometry or the other player; not a wire this player passes through.
+            if (hit != circle && !hit.isTrigger && !Physics2D.GetIgnoreCollision(circle, hit))
             {
                 if (hit.TryGetComponent(out Elevator elevator)) floorSpeed = elevator.VerticalSpeed;
                 return true;
