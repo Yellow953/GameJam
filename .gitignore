@@ -141,3 +141,7 @@ crashlytics-build.properties
 *.slnx
 /.vscode/
 /AgentScripts/
+
+# Team members use different Unity patch versions, which resolve different package versions.
+# Each machine keeps its own lock file.
+/Packages/packages-lock.json
