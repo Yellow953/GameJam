@@ -13,6 +13,8 @@ public static class Fx
     // Additive flowing energy (Shaders/FxEnergy) and soft glow dots and rings (Shaders/FxGlow).
     public static Material Energy => Load("FxEnergy");
     public static Material Glow => Load("FxGlow");
+    // Oscilloscope-style sine waves for current in a wire (Shaders/FxWaves).
+    public static Material Waves => Load("FxWaves");
 
     static Material Load(string name)
     {

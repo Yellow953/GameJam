@@ -2,9 +2,9 @@ using System.Linq;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// Current in a wire while someone rides it: glowing pulses flowing along it in the rider's direction
-// (fading in and out as they get on and off), sparks coming off the rider, and a little crackle of sparks
-// each time a pulse reaches the end of the wire. Adds itself to every wire as a level loads. Delete this
+// Current in a wire while someone rides it: glowing sine waves (cyan, purple, green) with soft swells of
+// light flowing along it in the rider's direction (fading in and out as they get on and off), sparks
+// coming off the rider, and a little crackle of sparks each time a swell reaches the end of the wire. Adds itself to every wire as a level loads. Delete this
 // file (or revert its commit) to remove it.
 public class WireFx : MonoBehaviour
 {
@@ -21,12 +21,11 @@ public class WireFx : MonoBehaviour
             if (!wire.GetComponent<WireFx>()) wire.gameObject.AddComponent<WireFx>();
     }
 
-    static readonly int ColorId = Shader.PropertyToID("_Color"), LengthId = Shader.PropertyToID("_Length"),
-        ScrollId = Shader.PropertyToID("_Scroll"), PhaseId = Shader.PropertyToID("_Phase"), NoiseId = Shader.PropertyToID("_Noise"),
-        PulseId = Shader.PropertyToID("_Pulse"), SpacingId = Shader.PropertyToID("_PulseSpacing"), WidthId = Shader.PropertyToID("_PulseWidth"),
-        CoreId = Shader.PropertyToID("_Core");
-    static readonly Color Current = new(1f, 0.85f, 0.35f);
-    const float FlowSpeed = 4.5f, PulseSpacing = 1.3f; // units per second; units between pulses
+    static readonly int LengthId = Shader.PropertyToID("_Length"), WidthId = Shader.PropertyToID("_Width"),
+        PhaseId = Shader.PropertyToID("_Phase"), SpacingId = Shader.PropertyToID("_PulseSpacing");
+    // The waves' colours, for the sparks.
+    static readonly Color[] Tech = { new(0.45f, 0.9f, 1f), new(0.75f, 0.55f, 1f), new(0.5f, 1f, 0.7f) };
+    const float FlowSpeed = 4.5f, PulseSpacing = 1.6f, Width = 0.75f; // units per second; units between swells; across
 
     Wire wire;
     PlayerController[] players;
@@ -47,9 +46,9 @@ public class WireFx : MonoBehaviour
         current.useWorldSpace = false;
         current.positionCount = 2;
         current.SetPositions(new[] { Vector3.zero, (Vector3)(wire.Direction * wire.Length) });
-        current.widthMultiplier = 0.34f;
+        current.widthMultiplier = Width;
         current.textureMode = LineTextureMode.Stretch;
-        current.sharedMaterial = Fx.Energy;
+        current.sharedMaterial = Fx.Waves;
         current.sortingLayerID = line.sortingLayerID;
         current.sortingOrder = line.sortingOrder + 1;
         current.numCapVertices = 0;
@@ -75,15 +74,10 @@ public class WireFx : MonoBehaviour
         phase += heading * FlowSpeed * Time.deltaTime;
         current.startColor = current.endColor = new Color(1f, 1f, 1f, strength);
         current.GetPropertyBlock(block);
-        block.SetColor(ColorId, Current * 2.6f);
         block.SetFloat(LengthId, wire.Length);
-        block.SetFloat(ScrollId, 0f);
+        block.SetFloat(WidthId, Width);
         block.SetFloat(PhaseId, phase);
-        block.SetFloat(NoiseId, 0.3f);
-        block.SetFloat(PulseId, 1f);
         block.SetFloat(SpacingId, PulseSpacing);
-        block.SetFloat(WidthId, 0.55f);
-        block.SetFloat(CoreId, 0.8f);
         current.SetPropertyBlock(block);
         CrackleAtEnds();
 
@@ -92,11 +86,13 @@ public class WireFx : MonoBehaviour
         {
             Vector2 velocity = Random.insideUnitCircle * 2.5f - wire.Direction * heading * 1.5f;
             Fx.Emit(sparks, (Vector2)rider.transform.position + Random.insideUnitCircle * 0.2f, velocity,
-                Color.Lerp(Current, Color.white, 0.4f), Random.Range(0.05f, 0.12f), Random.Range(0.15f, 0.35f));
+                Spark(0.4f), Random.Range(0.05f, 0.12f), Random.Range(0.15f, 0.35f));
         }
     }
 
-    // The pulses sit at phase + spacing x (k + 1/2) along the wire. Counting how many have passed each end
+    static Color Spark(float white) => Color.Lerp(Tech[Random.Range(0, Tech.Length)], Color.white, white);
+
+    // The swells sit at phase + spacing x (k + 1/2) along the wire. Counting how many have passed each end
     // tells when one arrives at the end it's flowing toward.
     void CrackleAtEnds()
     {
@@ -116,11 +112,10 @@ public class WireFx : MonoBehaviour
     void Crackle(float along, float outward)
     {
         Vector2 end = (Vector2)transform.position + wire.Direction * along, side = new(-wire.Direction.y, wire.Direction.x);
-        Color hot = Color.Lerp(Current, Color.white, 0.5f);
         for (int i = Random.Range(6, 10); i > 0; i--)
         {
             Vector2 velocity = wire.Direction * outward * Random.Range(0.5f, 3.5f) + side * Random.Range(-3f, 3f);
-            Fx.Emit(sparks, end, velocity, hot, Random.Range(0.04f, 0.1f), Random.Range(0.12f, 0.3f));
+            Fx.Emit(sparks, end, velocity, Spark(0.5f), Random.Range(0.04f, 0.1f), Random.Range(0.12f, 0.3f));
         }
     }
 }
