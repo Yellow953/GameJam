@@ -5,6 +5,7 @@ using UnityEngine.SceneManagement;
 // Level flow: if the level has plugs, it's done when all of them are plugged in;
 // otherwise when every player stands in the goal zone together.
 // It's lost if the two players touch: they stick together and freeze. R restarts.
+// Either way the Win or Lose scene follows.
 // Esc (or gamepad Start) pauses: time stops, so everything holds its place until Resume.
 // Also draws the hints and the pause menu (placeholder OnGUI until there's real UI).
 public class LevelManager : MonoBehaviour
@@ -16,9 +17,13 @@ public class LevelManager : MonoBehaviour
     [SerializeField] SpriteRenderer goalPlatform;
     [SerializeField] Color completeColor = new(0.45f, 0.95f, 0.6f);
     [SerializeField] string menuScene = "Intro";
-    [Tooltip("Scene loaded with Enter after this level is complete. Empty = last level.")]
+    [Tooltip("Level offered on the Win screen. Empty = last level.")]
     [SerializeField] string nextScene = "";
     [SerializeField] string completeMessage = "Level complete!";
+    [SerializeField] string winScene = "Win";
+    [SerializeField] string loseScene = "Lose";
+    [Tooltip("Seconds to see what happened before the Win or Lose scene loads.")]
+    [SerializeField] float resultDelay = 1.2f;
     [Tooltip("Game over when the gap between the two players is this small (world units).")]
     [SerializeField] float glueDistance = 0.1f;
     [SerializeField] string[] hints =
@@ -40,8 +45,6 @@ public class LevelManager : MonoBehaviour
     public bool IsComplete { get; private set; }
     public bool IsGameOver { get; private set; }
     public bool IsPaused => paused;
-
-    bool HasNext => !string.IsNullOrEmpty(nextScene);
 
     int selected;
     bool stickHeld;
@@ -80,14 +83,13 @@ public class LevelManager : MonoBehaviour
         }
 
         if (kb != null && kb.rKey.wasPressedThisFrame) Restart();
-        if (IsComplete && HasNext && kb != null && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame))
-            LoadScene(nextScene);
 
         if (IsComplete || IsGameOver) return;
         if (!ObjectiveMet()) return;
 
         IsComplete = true;
         if (goalPlatform) goalPlatform.color = completeColor;
+        Invoke(nameof(ShowResult), resultDelay);
     }
 
     bool ObjectiveMet()
@@ -129,6 +131,15 @@ public class LevelManager : MonoBehaviour
 
         players[0].Freeze(middle - apart * (radii * 0.5f));
         players[1].Freeze(middle + apart * (radii * 0.5f));
+        Invoke(nameof(ShowResult), resultDelay);
+    }
+
+    void ShowResult()
+    {
+        ResultScreen.LevelScene = SceneManager.GetActiveScene().name;
+        ResultScreen.NextScene = nextScene;
+        ResultScreen.Message = completeMessage;
+        LoadScene(IsComplete ? winScene : loseScene);
     }
 
     void Pause()
@@ -196,12 +207,6 @@ public class LevelManager : MonoBehaviour
             Label(new Rect(16f, y, 1200f, 28f), hint, style);
             y += 26f;
         }
-        if (IsComplete)
-            Label(new Rect(0f, Screen.height * 0.16f, Screen.width, 60f),
-                completeMessage + (HasNext ? "  Press Enter for the next level" : "  Press R to play again"), bigStyle);
-        if (IsGameOver)
-            Label(new Rect(0f, Screen.height * 0.16f, Screen.width, 60f), "Game over!  Press R to try again", bigStyle);
-
         if (paused) DrawPauseMenu();
     }
 
