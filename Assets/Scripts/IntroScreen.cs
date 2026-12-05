@@ -8,7 +8,7 @@ public class IntroScreen : MonoBehaviour
 {
     [SerializeField] string title = "Untitled Jam Game";
     [SerializeField] string prompt = "Press Space to start";
-    [SerializeField] string firstLevel = "Tutorial";
+    [SerializeField] string firstLevel = "Level0";
 
     GUIStyle titleStyle, promptStyle;
 

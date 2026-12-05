@@ -12,6 +12,9 @@ public class LevelManager : MonoBehaviour
     [SerializeField] SpriteRenderer goalPlatform;
     [SerializeField] Color completeColor = new(0.45f, 0.95f, 0.6f);
     [SerializeField] string menuScene = "Intro";
+    [Tooltip("Scene loaded with Enter after this level is complete. Empty = last level.")]
+    [SerializeField] string nextScene = "";
+    [SerializeField] string completeMessage = "Level complete!";
     [Tooltip("Game over when the gap between the two players is this small (world units).")]
     [SerializeField] float glueDistance = 0.1f;
     [SerializeField] string[] hints =
@@ -25,6 +28,8 @@ public class LevelManager : MonoBehaviour
     public bool IsComplete { get; private set; }
     public bool IsGameOver { get; private set; }
 
+    bool HasNext => !string.IsNullOrEmpty(nextScene);
+
     GUIStyle style, bigStyle;
 
     void Update()
@@ -32,6 +37,8 @@ public class LevelManager : MonoBehaviour
         var kb = Keyboard.current;
         if (kb != null && kb.rKey.wasPressedThisFrame) SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
         if (kb != null && kb.escapeKey.wasPressedThisFrame) SceneManager.LoadScene(menuScene);
+        if (IsComplete && HasNext && kb != null && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame))
+            SceneManager.LoadScene(nextScene);
 
         if (IsComplete || IsGameOver) return;
         foreach (var player in players)
@@ -80,7 +87,8 @@ public class LevelManager : MonoBehaviour
             y += 26f;
         }
         if (IsComplete)
-            Label(new Rect(0f, Screen.height * 0.16f, Screen.width, 60f), "Tutorial complete!  Press R to play again", bigStyle);
+            Label(new Rect(0f, Screen.height * 0.16f, Screen.width, 60f),
+                completeMessage + (HasNext ? "  Press Enter for the next level" : "  Press R to play again"), bigStyle);
         if (IsGameOver)
             Label(new Rect(0f, Screen.height * 0.16f, Screen.width, 60f), "Game over!  Press R to try again", bigStyle);
     }

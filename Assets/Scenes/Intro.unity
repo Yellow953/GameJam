@@ -183,7 +183,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::IntroScreen
   title: Untitled Jam Game
   prompt: Press Space to start
-  firstLevel: Tutorial
+  firstLevel: Level0
 --- !u!4 &196751302
 Transform:
   m_ObjectHideFlags: 0
