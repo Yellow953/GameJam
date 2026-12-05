@@ -51,7 +51,6 @@ public class LevelManager : MonoBehaviour
     bool stickHeld;
     readonly HelpModal help = new();
     bool pausedBeforeHelp;
-    GUIStyle bigStyle, buttonStyle;
 
     void Awake()
     {
@@ -206,9 +205,6 @@ public class LevelManager : MonoBehaviour
 
     void OnGUI()
     {
-        bigStyle ??= new GUIStyle(GUI.skin.label) { fontSize = 40, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
-        buttonStyle ??= new GUIStyle(GUI.skin.button) { fontSize = 28, fontStyle = FontStyle.Bold };
-
         if (paused && !help.IsOpen) DrawPauseMenu();
         help.Draw(hints);
     }
@@ -226,16 +222,18 @@ public class LevelManager : MonoBehaviour
 
     void DrawPauseMenu()
     {
-        HelpModal.DrawDim();
-        HelpModal.Label(new Rect(0f, Screen.height * 0.28f, Screen.width, 60f), "Paused", bigStyle);
+        const float width = 360f, padding = 28f, titleHeight = 48f, buttonHeight = 52f, spacing = 12f;
+        float height = padding * 2f + titleHeight + PauseOptions.Length * (buttonHeight + spacing);
+        var card = new Rect((Screen.width - width) * 0.5f, (Screen.height - height) * 0.5f, width, height);
 
-        var color = GUI.backgroundColor;
+        UiKit.Card(card);
+        UiKit.Title(new Rect(card.x, card.y + padding, width, titleHeight), "Paused");
+
+        float y = card.y + padding + titleHeight + spacing;
         for (int i = 0; i < PauseOptions.Length; i++)
         {
-            GUI.backgroundColor = i == selected ? new Color(0.45f, 0.95f, 0.6f) : color;
-            var rect = new Rect(Screen.width * 0.5f - 170f, Screen.height * 0.42f + i * 70f, 340f, 56f);
-            if (GUI.Button(rect, i == selected ? $"> {PauseOptions[i]} <" : PauseOptions[i], buttonStyle)) Choose(i);
+            var rect = new Rect(card.x + padding, y + i * (buttonHeight + spacing), width - padding * 2f, buttonHeight);
+            if (UiKit.Button(rect, PauseOptions[i], i == selected)) Choose(i);
         }
-        GUI.backgroundColor = color;
     }
 }

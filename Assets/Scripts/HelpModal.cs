@@ -19,9 +19,8 @@ public class HelpModal : IDisposable
     // True when the modal opens, false when it closes.
     public event Action<bool> Toggled;
 
-    GUIStyle textStyle, titleStyle, buttonStyle, markStyle;
+    GUIStyle textStyle, markStyle;
     Texture2D badge;
-    static Texture2D dim;
 
     // Call first thing in Update. True means the modal took this frame's input.
     public bool Poll()
@@ -52,8 +51,6 @@ public class HelpModal : IDisposable
     public void Draw(string[] hints)
     {
         textStyle ??= new GUIStyle(GUI.skin.label) { fontSize = 18, fontStyle = FontStyle.Bold, wordWrap = true };
-        titleStyle ??= new GUIStyle(textStyle) { fontSize = 40, alignment = TextAnchor.MiddleCenter };
-        buttonStyle ??= new GUIStyle(GUI.skin.button) { fontSize = 28, fontStyle = FontStyle.Bold };
 
         if (IsOpen) DrawPanel(hints);
         else DrawButton();
@@ -61,7 +58,7 @@ public class HelpModal : IDisposable
 
     void DrawPanel(string[] hints)
     {
-        const float padding = 24f, spacing = 12f, titleHeight = 56f, closeHeight = 56f;
+        const float padding = 24f, spacing = 12f, titleHeight = 56f, closeHeight = 52f;
         float width = Mathf.Min(720f, Screen.width - 32f);
         float textWidth = width - padding * 2f;
 
@@ -69,12 +66,10 @@ public class HelpModal : IDisposable
         foreach (var hint in hints) height += textStyle.CalcHeight(new GUIContent(hint), textWidth) + spacing;
 
         var panel = new Rect((Screen.width - width) * 0.5f, (Screen.height - height) * 0.5f, width, height);
-        DrawDim();
-        GUI.Box(panel, GUIContent.none);
-        GUI.Box(panel, GUIContent.none); // twice: the default box is very see-through
+        UiKit.Card(panel);
 
         float y = panel.y + padding;
-        Label(new Rect(panel.x, y, width, titleHeight), "How to play", titleStyle);
+        UiKit.Title(new Rect(panel.x, y, width, titleHeight), "How to play");
         y += titleHeight + spacing;
         foreach (var hint in hints)
         {
@@ -82,7 +77,7 @@ public class HelpModal : IDisposable
             Label(new Rect(panel.x + padding, y, textWidth, h), hint, textStyle);
             y += h + spacing;
         }
-        if (GUI.Button(new Rect(panel.center.x - 100f, y, 200f, closeHeight), "Close", buttonStyle)) Set(false);
+        if (UiKit.Button(new Rect(panel.center.x - 100f, y, 200f, closeHeight), "Close", true)) Set(false);
     }
 
     // Our own badge: the default button skin is see-through and gets lost against the level art.
@@ -120,18 +115,7 @@ public class HelpModal : IDisposable
         return texture;
     }
 
-    public static void DrawDim()
-    {
-        if (!dim)
-        {
-            dim = new Texture2D(1, 1);
-            dim.SetPixel(0, 0, new Color(0f, 0f, 0f, 0.55f));
-            dim.Apply();
-        }
-        GUI.DrawTexture(new Rect(0f, 0f, Screen.width, Screen.height), dim);
-    }
-
-    public static void Label(Rect rect, string text, GUIStyle style)
+    static void Label(Rect rect, string text, GUIStyle style)
     {
         var color = style.normal.textColor;
         style.normal.textColor = new Color(0f, 0f, 0f, 0.5f);
