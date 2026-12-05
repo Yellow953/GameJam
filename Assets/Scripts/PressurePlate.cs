@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // A floor button that is pressed while any player stands on it. Doors listen to it.
-public class PressurePlate : MonoBehaviour
+public class PressurePlate : MonoBehaviour, IHasArt
 {
     [Tooltip("Area above the plate that counts as standing on it (local space).")]
     [SerializeField] Vector2 detectSize = new(1.2f, 0.7f);
@@ -20,24 +20,21 @@ public class PressurePlate : MonoBehaviour
     {
         if (!plate) return;
         plateRest = plate.transform.localPosition;
-        UseArt();
+        ApplyArt();
     }
 
     // Swaps the plain bar for the drawn button, if the drawings are there.
-    void UseArt()
+    public void ApplyArt()
     {
+        if (!plate) return;
         var bottomCentre = new Vector2(0.5f, 0f);
         upSprite = ArtSprites.Get("ButtonUp", 1.2f, bottomCentre);
         downSprite = ArtSprites.Get("ButtonDown", 1.2f, bottomCentre);
         if (!upSprite || !downSprite) return;
 
-        art = new GameObject("Art").AddComponent<SpriteRenderer>();
-        art.transform.SetParent(transform, false);
+        art = ArtLayer.Add(transform, plate);
         art.sprite = upSprite;
-        art.sharedMaterial = plate.sharedMaterial;
-        art.sortingLayerID = plate.sortingLayerID;
-        art.sortingOrder = plate.sortingOrder;
-        plate.enabled = false;
+        ArtLayer.Hide(plate);
     }
 
     void FixedUpdate()

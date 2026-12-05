@@ -765,6 +765,7 @@ MonoBehaviour:
   length: 8.4
   speed: 6
   touchRadius: 0.25
+  solidRadius: 0.06
   color: {r: 1, g: 0.7, b: 0.28, a: 1}
 --- !u!68 &109137158
 EdgeCollider2D:
@@ -1107,6 +1108,7 @@ MonoBehaviour:
   length: 8.4
   speed: 6
   touchRadius: 0.25
+  solidRadius: 0.06
   color: {r: 1, g: 0.7, b: 0.28, a: 1}
 --- !u!68 &154013660
 EdgeCollider2D:
@@ -1311,6 +1313,7 @@ MonoBehaviour:
   length: 5.2
   speed: 6
   touchRadius: 0.25
+  solidRadius: 0.06
   color: {r: 1, g: 0.7, b: 0.28, a: 1}
 --- !u!68 &156463763
 EdgeCollider2D:
@@ -1815,7 +1818,6 @@ MonoBehaviour:
   - {fileID: 1854885211}
   - {fileID: 1322246048}
   powerWire: {fileID: 109137157}
-  powerRider: {fileID: 614103332}
   link: {fileID: 1569826500}
   onColor: {r: 1, g: 0.7, b: 0.28, a: 1}
   offColor: {r: 0.35, g: 0.3, b: 0.25, a: 1}
@@ -1869,6 +1871,7 @@ MonoBehaviour:
   length: 5.2
   speed: 6
   touchRadius: 0.25
+  solidRadius: 0.06
   color: {r: 1, g: 0.7, b: 0.28, a: 1}
 --- !u!68 &276405934
 EdgeCollider2D:
@@ -2713,6 +2716,7 @@ MonoBehaviour:
   length: 6
   speed: 6
   touchRadius: 0.25
+  solidRadius: 0.06
   color: {r: 1, g: 0.7, b: 0.28, a: 1}
 --- !u!68 &397396488
 EdgeCollider2D:
@@ -4329,6 +4333,7 @@ MonoBehaviour:
   length: 5.2
   speed: 6
   touchRadius: 0.25
+  solidRadius: 0.06
   color: {r: 1, g: 0.7, b: 0.28, a: 1}
 --- !u!68 &688386392
 EdgeCollider2D:
@@ -4481,6 +4486,149 @@ LineRenderer:
     shadowBias: 0.5
     generateLightingData: 0
   m_UseWorldSpace: 0
+  m_Loop: 0
+  m_ApplyActiveColorSpace: 1
+--- !u!1 &708440183
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 708440184}
+  - component: {fileID: 708440185}
+  m_Layer: 0
+  m_Name: Fan Link
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &708440184
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 708440183}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1521631163}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!120 &708440185
+LineRenderer:
+  serializedVersion: 3
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 708440183}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 0
+  m_LightProbeUsage: 0
+  m_ReflectionProbeUsage: 0
+  m_RayTracingMode: 0
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 1
+  m_MaskInteraction: 0
+  m_Positions:
+  - {x: -17.4, y: 8.8, z: 0}
+  - {x: -17.9, y: 8.8, z: 0}
+  - {x: -17.9, y: 9.2, z: 0}
+  m_Parameters:
+    serializedVersion: 3
+    widthMultiplier: 0.08
+    widthCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    colorGradient:
+      serializedVersion: 2
+      key0: {r: 0.34901962, g: 0.3019608, b: 0.2509804, a: 1}
+      key1: {r: 0.34901962, g: 0.3019608, b: 0.2509804, a: 1}
+      key2: {r: 0, g: 0, b: 0, a: 0}
+      key3: {r: 0, g: 0, b: 0, a: 0}
+      key4: {r: 0, g: 0, b: 0, a: 0}
+      key5: {r: 0, g: 0, b: 0, a: 0}
+      key6: {r: 0, g: 0, b: 0, a: 0}
+      key7: {r: 0, g: 0, b: 0, a: 0}
+      ctime0: 0
+      ctime1: 65535
+      ctime2: 0
+      ctime3: 0
+      ctime4: 0
+      ctime5: 0
+      ctime6: 0
+      ctime7: 0
+      atime0: 0
+      atime1: 65535
+      atime2: 0
+      atime3: 0
+      atime4: 0
+      atime5: 0
+      atime6: 0
+      atime7: 0
+      m_Mode: 0
+      m_ColorSpace: -1
+      m_NumColorKeys: 2
+      m_NumAlphaKeys: 2
+    numCornerVertices: 2
+    numCapVertices: 0
+    alignment: 0
+    textureMode: 0
+    textureScale: {x: 1, y: 1}
+    shadowBias: 0.5
+    generateLightingData: 0
+  m_UseWorldSpace: 1
   m_Loop: 0
   m_ApplyActiveColorSpace: 1
 --- !u!1 &727319389
@@ -7529,6 +7677,7 @@ MonoBehaviour:
   length: 5.2
   speed: 6
   touchRadius: 0.25
+  solidRadius: 0.06
   color: {r: 1, g: 0.7, b: 0.28, a: 1}
 --- !u!68 &1317108582
 EdgeCollider2D:
@@ -7962,6 +8111,7 @@ MonoBehaviour:
   length: 6.8
   speed: 6
   touchRadius: 0.25
+  solidRadius: 0.06
   color: {r: 1, g: 0.7, b: 0.28, a: 1}
 --- !u!68 &1335461271
 EdgeCollider2D:
@@ -8526,6 +8676,7 @@ Transform:
   - {fileID: 1000343860}
   - {fileID: 6479268}
   - {fileID: 494672122}
+  - {fileID: 708440184}
   m_Father: {fileID: 450414975}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1521631164
@@ -8558,9 +8709,8 @@ MonoBehaviour:
   - {fileID: 1000343860}
   - {fileID: 6479268}
   - {fileID: 494672122}
-  powerWire: {fileID: 0}
-  powerRider: {fileID: 0}
-  link: {fileID: 0}
+  powerWire: {fileID: 397396487}
+  link: {fileID: 708440185}
   onColor: {r: 1, g: 0.7, b: 0.28, a: 1}
   offColor: {r: 0.35, g: 0.3, b: 0.25, a: 1}
 --- !u!1 &1526682615
@@ -9166,6 +9316,7 @@ MonoBehaviour:
   length: 6.4
   speed: 6
   touchRadius: 0.25
+  solidRadius: 0.06
   color: {r: 1, g: 0.7, b: 0.28, a: 1}
 --- !u!68 &1550004863
 EdgeCollider2D:
@@ -9370,6 +9521,7 @@ MonoBehaviour:
   length: 8.4
   speed: 6
   touchRadius: 0.25
+  solidRadius: 0.06
   color: {r: 1, g: 0.7, b: 0.28, a: 1}
 --- !u!68 &1555280285
 EdgeCollider2D:
@@ -10575,6 +10727,7 @@ MonoBehaviour:
   length: 5.2
   speed: 6
   touchRadius: 0.25
+  solidRadius: 0.06
   color: {r: 1, g: 0.7, b: 0.28, a: 1}
 --- !u!68 &1686064542
 EdgeCollider2D:
@@ -11055,6 +11208,7 @@ MonoBehaviour:
   length: 5.2
   speed: 6
   touchRadius: 0.25
+  solidRadius: 0.06
   color: {r: 1, g: 0.7, b: 0.28, a: 1}
 --- !u!68 &1721461411
 EdgeCollider2D:
@@ -11945,6 +12099,7 @@ MonoBehaviour:
   length: 6.4
   speed: 6
   touchRadius: 0.25
+  solidRadius: 0.06
   color: {r: 1, g: 0.7, b: 0.28, a: 1}
 --- !u!68 &1885227691
 EdgeCollider2D:
@@ -13083,6 +13238,7 @@ MonoBehaviour:
   length: 3.8
   speed: 6
   touchRadius: 0.25
+  solidRadius: 0.06
   color: {r: 1, g: 0.7, b: 0.28, a: 1}
 --- !u!68 &2124989928
 EdgeCollider2D:

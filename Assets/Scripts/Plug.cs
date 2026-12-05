@@ -4,7 +4,7 @@ using UnityEngine;
 // never changes where they can go). Bring it to its socket to plug it in; walk away again and it
 // unplugs and comes along, so both players have to be at their sockets at the same time.
 [RequireComponent(typeof(PlugCable))] // every plug gets a cable back to where it was collected
-public class Plug : MonoBehaviour
+public class Plug : MonoBehaviour, IHasArt
 {
     [SerializeField] PlayerController owner;
     [SerializeField] Transform socket;
@@ -22,7 +22,9 @@ public class Plug : MonoBehaviour
 
     Color socketIdleColor;
 
-    void Awake()
+    void Awake() => ApplyArt();
+
+    public void ApplyArt()
     {
         UsePlugArt();
         if (!socketRenderer) return;
@@ -44,15 +46,11 @@ public class Plug : MonoBehaviour
         var sprite = ArtSprites.Get(IsPositive ? "PlugPositive" : "PlugNegative", 0.5f, new Vector2(0.5f, 154f / 410f));
         if (!sprite) return;
 
-        foreach (var shape in GetComponentsInChildren<SpriteRenderer>()) shape.enabled = false;
-        var art = new GameObject("Art").AddComponent<SpriteRenderer>();
-        art.transform.SetParent(transform, false);
+        foreach (var shape in GetComponentsInChildren<SpriteRenderer>()) ArtLayer.Hide(shape);
+        var art = ArtLayer.Add(transform, plain);
         art.sprite = sprite;
         art.flipY = true;
-        art.sharedMaterial = plain.sharedMaterial;
-        art.sortingLayerID = plain.sortingLayerID;
-        art.sortingOrder = plain.sortingOrder;
-        plain.color = DrawnColor; // the cable takes its colour from the body
+        if (!ArtLayer.Previewing) plain.color = DrawnColor; // the cable takes its colour from the body
     }
 
     // Draws the socket face, tinted with the socket's colour, and shrinks its +/- mark to fit between
@@ -61,6 +59,11 @@ public class Plug : MonoBehaviour
     {
         var face = ArtSprites.Get("SocketFace", 1f, new Vector2(0.5f, 0.5f));
         if (!face) return;
+        if (ArtLayer.Previewing)
+        {
+            PreviewSocketArt(face);
+            return;
+        }
         socketRenderer.sprite = face;
         // Match the socket and its lead to the colour of the plug that goes in it.
         if (owner) socketIdleColor = DrawnColor;
@@ -71,6 +74,26 @@ public class Plug : MonoBehaviour
         foreach (Transform part in socketRenderer.transform.parent)
             if (part.name == "Stem" || part.name == "Bar")
                 part.localScale = Vector3.Scale(part.localScale, new Vector3(0.5f, 0.5f, 1f));
+    }
+
+    // The editor preview of UseSocketArt: the same look, drawn over the socket instead of changing it.
+    void PreviewSocketArt(Sprite face)
+    {
+        var drawn = ArtLayer.Add(socketRenderer.transform, socketRenderer);
+        drawn.sprite = face;
+        drawn.color = owner ? DrawnColor : socketRenderer.color;
+        ArtLayer.Hide(socketRenderer);
+        foreach (Transform part in socketRenderer.transform.parent)
+        {
+            bool mark = part.name == "Stem" || part.name == "Bar";
+            bool lead = part.name == "Cable" && owner;
+            if ((!mark && !lead) || !part.TryGetComponent(out SpriteRenderer shape)) continue;
+            var copy = ArtLayer.Add(part, shape, "Art " + part.name);
+            copy.sprite = shape.sprite;
+            copy.color = mark ? shape.color : DrawnColor;
+            if (mark) copy.transform.localScale = new Vector3(0.5f, 0.5f, 1f);
+            ArtLayer.Hide(shape);
+        }
     }
 
     void FixedUpdate()
