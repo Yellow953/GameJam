@@ -29,8 +29,8 @@ public class Fan : MonoBehaviour, IHasArt
     [SerializeField, Min(0.1f)] float spinRate = 3f;
     [Tooltip("Seconds the blades take to reach full speed.")]
     [SerializeField, Min(0.01f)] float spinUpTime = 0.6f;
-    [Tooltip("Seconds the blades take to stop once the power goes (the air stops at once).")]
-    [SerializeField, Min(0.01f)] float spinDownTime = 0.4f;
+    [Tooltip("About how long the blades take to stop once the power goes (the air stops at once). They ease out and come to rest in the drawing's pose.")]
+    [SerializeField, Min(0.01f)] float spinDownTime = 0.9f;
     [Tooltip("Motion blur across each blade at full speed, as a fraction of the blade picture's height.")]
     [SerializeField, Range(0f, 0.5f)] float maxBlur = 0.3f;
 
@@ -52,6 +52,7 @@ public class Fan : MonoBehaviour, IHasArt
     MaterialPropertyBlock bladeBlock;
     float spin; // blade speed, radians per second
     float angle = Mathf.PI * 0.5f; // the turn; starts like the drawing, one blade pointing at the viewer
+    float stopAt = -1f; // while coasting to a stop: the turn the blades will come to rest at
     int hubOrder;
 
     // The drawing (495 px across, drawn as wide as the air column) is a three-bladed fan seen from slightly
@@ -61,6 +62,8 @@ public class Fan : MonoBehaviour, IHasArt
     const float HubHeightPixels = 110f;  // the hub's centre above the bottom of the drawing
     const float Foreshorten = 0.45f;     // a blade pointing at the viewer looks this much shorter
     const float BladeTiltDegrees = 12f;  // the blade is drawn leaning up this much; the turn supplies the tilt
+    // The drawing's pose (one blade at the viewer) comes round every third of a turn.
+    const float RestAngle = Mathf.PI * 0.5f, RestStep = Mathf.PI * 2f / 3f;
     static readonly Vector2 HubPivot = new(0.494f, 0.731f), BladePivot = new(0f, 0.281f);
     static readonly int BlurId = Shader.PropertyToID("_Blur"), BlurDirId = Shader.PropertyToID("_BlurDir");
 
@@ -160,10 +163,14 @@ public class Fan : MonoBehaviour, IHasArt
     {
         if (!hub) return;
         float fullSpeed = spinRate * 2f * Mathf.PI;
-        spin = Mathf.MoveTowards(spin, powered ? fullSpeed : 0f, fullSpeed / (powered ? spinUpTime : spinDownTime) * Time.deltaTime);
-        angle = Mathf.Repeat(angle + spin * Time.deltaTime, 2f * Mathf.PI);
+        if (powered)
+        {
+            stopAt = -1f;
+            spin = Mathf.MoveTowards(spin, fullSpeed, fullSpeed / spinUpTime * Time.deltaTime);
+            angle = Mathf.Repeat(angle + spin * Time.deltaTime, 2f * Mathf.PI);
+        }
+        else if (spin > 0f) CoastToRest(fullSpeed / spinDownTime);
         ShowSpinning(spin > 0f);
-        if (spin <= 0f) angle = Mathf.PI * 0.5f; // the next spin starts from the drawing's pose
         PlaceBlades();
 
         float speed01 = spin / fullSpeed;
@@ -176,6 +183,28 @@ public class Fan : MonoBehaviour, IHasArt
             bladeBlock.SetFloat(BlurId, speed01 * maxBlur);
             bladeBlock.SetVector(BlurDirId, new Vector4(0f, 1f, 0f, 0f)); // across the blade, the way it sweeps
             blade.SetPropertyBlock(bladeBlock);
+        }
+    }
+
+    // Brakes evenly so the blades stop exactly in the drawing's pose, where the still drawing takes over
+    // without a jump: picks the first such pose they can stop at, then follows the braking curve
+    // (speed = sqrt(2 x braking x distance left)) down to it.
+    void CoastToRest(float braking)
+    {
+        if (stopAt < 0f)
+        {
+            float stoppingDistance = spin * spin / (2f * braking);
+            stopAt = angle + Mathf.Repeat(RestAngle - angle, RestStep);
+            while (stopAt - angle < stoppingDistance) stopAt += RestStep;
+        }
+        float left = stopAt - angle;
+        spin = Mathf.Min(spin, Mathf.Sqrt(2f * braking * Mathf.Max(left, 0f)));
+        angle += spin * Time.deltaTime;
+        if (spin < 0.05f || angle >= stopAt)
+        {
+            angle = RestAngle;
+            spin = 0f;
+            stopAt = -1f;
         }
     }
 
