@@ -9,6 +9,7 @@ Shader "GameJam/Fx Energy"
         [HDR] _Color ("Colour", Color) = (1, 1, 1, 1)
         _Length ("Length along the strip (world units)", Float) = 1
         _Scroll ("Flow speed (units per second, signed)", Float) = 4
+        _Phase ("How far the flow has moved (set by script instead of _Scroll)", Float) = 0
         _Noise ("Churn", Range(0, 1)) = 1
         _Pulse ("Pulses", Range(0, 1)) = 0
         _PulseSpacing ("Pulse spacing (units)", Float) = 1.5
@@ -45,7 +46,7 @@ Shader "GameJam/Fx Energy"
 
             CBUFFER_START(UnityPerMaterial)
                 half4 _Color;
-                float _Length, _Scroll, _Noise, _Pulse, _PulseSpacing, _PulseWidth, _Core;
+                float _Length, _Scroll, _Phase, _Noise, _Pulse, _PulseSpacing, _PulseWidth, _Core;
             CBUFFER_END
 
             float Hash(float2 p)
@@ -79,7 +80,7 @@ Shader "GameJam/Fx Energy"
                 float profile = saturate(1.0 - across / _Core);
                 profile *= profile;
 
-                float flowed = along - _Time.y * _Scroll;
+                float flowed = along - _Time.y * _Scroll - _Phase;
                 float churn = Noise(float2(flowed * 2.5, input.uv.y * 3.0 + _Time.y * 1.7))
                             * Noise(float2(flowed * 6.0 + 13.0, input.uv.y * 5.0 - _Time.y * 2.3));
                 float flow = lerp(1.0, 0.35 + 2.2 * churn, _Noise);
