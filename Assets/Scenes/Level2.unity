@@ -6668,7 +6668,7 @@ MonoBehaviour:
   goalPlatform: {fileID: 0}
   completeColor: {r: 0.45, g: 0.95, b: 0.6, a: 1}
   menuScene: Intro
-  nextScene: 
+  nextScene: Level3
   completeMessage: Level 2 complete!
   winScene: Win
   loseScene: Lose

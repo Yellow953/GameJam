@@ -40,6 +40,7 @@ public class PlayerController : MonoBehaviour
     public PlayerAbility Ability => ability;
     public bool IsGrounded { get; private set; }
     public bool IsOnWire => wire;
+    public Wire CurrentWire => wire;
     // -1 looking left, 1 looking right.
     public float Facing => facing;
 
@@ -50,6 +51,7 @@ public class PlayerController : MonoBehaviour
     float moveInput, facing = 1f;
     float coyoteTimer, jumpBufferTimer, dashTimer;
     int airJumpsLeft;
+    float wind, floorSpeed;
     bool dashAvailable;
     Wire wire, lastWire;
     float wireDistance, wireHeading, regrabTime;
@@ -108,13 +110,17 @@ public class PlayerController : MonoBehaviour
 
     void FixedUpdate()
     {
+        float drift = wind; // a fan sets this again every step it's blowing on us
+        wind = 0f;
+
         if (wire)
         {
             RideWire(Time.fixedDeltaTime);
             return;
         }
 
-        IsGrounded = body.linearVelocity.y <= 0.01f && CheckGround();
+        // On a rising elevator "standing still" means moving up with it.
+        IsGrounded = CheckGround() && body.linearVelocity.y <= floorSpeed + (floorSpeed > 0f ? 0.5f : 0.01f);
         if (IsGrounded)
         {
             coyoteTimer = coyoteTime;
@@ -130,15 +136,20 @@ public class PlayerController : MonoBehaviour
         }
 
         var v = body.linearVelocity;
-        v.x = Mathf.MoveTowards(v.x, moveInput * moveSpeed, (IsGrounded ? groundAcceleration : airAcceleration) * Time.fixedDeltaTime);
+        v.x = Mathf.MoveTowards(v.x, moveInput * moveSpeed + drift, (IsGrounded ? groundAcceleration : airAcceleration) * Time.fixedDeltaTime);
         body.linearVelocity = v;
     }
 
     bool CheckGround()
     {
         var b = circle.bounds;
+        floorSpeed = 0f;
         foreach (var hit in Physics2D.OverlapBoxAll(new Vector2(b.center.x, b.min.y - 0.05f), new Vector2(b.size.x * 0.6f, 0.1f), 0f))
-            if (hit != circle && !hit.isTrigger) return true; // level geometry or the other player
+            if (hit != circle && !hit.isTrigger) // level geometry or the other player
+            {
+                if (hit.TryGetComponent(out Elevator elevator)) floorSpeed = elevator.VerticalSpeed;
+                return true;
+            }
         return false;
     }
 
@@ -164,6 +175,9 @@ public class PlayerController : MonoBehaviour
         body.gravityScale = gravityScale;
         body.linearVelocity = new Vector2(body.linearVelocity.x * 0.4f, 0f);
     }
+
+    // Sideways push from a fan, for the next physics step.
+    public void SetWind(float speed) => wind = speed;
 
     public void TryRideWire(Wire target)
     {
