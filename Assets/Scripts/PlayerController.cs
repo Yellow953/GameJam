@@ -240,7 +240,9 @@ public class PlayerController : MonoBehaviour
     {
         var kb = Keyboard.current;
         var pad = Pad;
-        return (kb != null && kb[keys.jump].wasPressedThisFrame) || (pad != null && pad.buttonSouth.wasPressedThisFrame);
+        return (kb != null && kb[keys.jump].wasPressedThisFrame) || (pad != null && (pad.buttonWest.wasPressedThisFrame
+            // Double jump is that player's special move, so it's on Cross too.
+            || (ability == PlayerAbility.DoubleJump && pad.buttonSouth.wasPressedThisFrame)));
     }
 
     bool AbilityPressed()
@@ -248,6 +250,6 @@ public class PlayerController : MonoBehaviour
         var kb = Keyboard.current;
         var pad = Pad;
         return (kb != null && keys.ability != Key.None && kb[keys.ability].wasPressedThisFrame)
-            || (pad != null && (pad.buttonWest.wasPressedThisFrame || pad.rightShoulder.wasPressedThisFrame));
+            || (pad != null && (pad.buttonSouth.wasPressedThisFrame || pad.rightShoulder.wasPressedThisFrame));
     }
 }
