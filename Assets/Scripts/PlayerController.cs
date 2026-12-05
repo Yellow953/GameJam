@@ -63,6 +63,9 @@ public class PlayerController : MonoBehaviour
 
     void Update()
     {
+        // Paused: keep the current input and state exactly as they were, so resuming carries on in place.
+        if (LevelManager.InputBlocked) return;
+
         moveInput = ReadMove();
         if (moveInput != 0f) facing = Mathf.Sign(moveInput);
         if (JumpPressed()) jumpBufferTimer = jumpBufferTime;

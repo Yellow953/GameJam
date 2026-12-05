@@ -1753,7 +1753,7 @@ MonoBehaviour:
   - +   A / D move    W jump    Left Shift dash
   - '-   Left / Right move    Up jump (press again in the air to double jump)'
   - Stand on the button to open the gate for the other one. Don't touch each other!
-  - Get both of you past the gate.   R restart   Esc menu
+  - Get both of you past the gate.   R restart   Esc pause
 --- !u!4 &1744878336
 Transform:
   m_ObjectHideFlags: 0
