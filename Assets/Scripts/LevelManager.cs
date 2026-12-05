@@ -4,7 +4,8 @@ using UnityEngine.SceneManagement;
 
 // Level flow: if the level has plugs, it's done when all of them are plugged in;
 // otherwise when every player stands in the goal zone together.
-// It's lost if the two players touch: they stick together and freeze. R restarts.
+// It's lost if the two players touch: they stick together and freeze. A hazard (a laser) loses it too.
+// R restarts.
 // Either way the Win or Lose scene follows.
 // Esc (or gamepad Start) pauses: time stops, so everything holds its place until Resume.
 // The "?" button (see HelpModal) shows the hints, with time stopped while they're up.
@@ -138,6 +139,17 @@ public class LevelManager : MonoBehaviour
 
         players[0].Freeze(middle - apart * (radii * 0.5f));
         players[1].Freeze(middle + apart * (radii * 0.5f));
+        Invoke(nameof(ShowResult), resultDelay);
+    }
+
+    // Lost to a hazard such as a laser: both players freeze where they are and the one hit goes dark.
+    public void Hazard(PlayerController victim)
+    {
+        if (IsComplete || IsGameOver) return;
+        IsGameOver = true;
+
+        foreach (var player in players) player.Freeze(player.transform.position);
+        if (victim.TryGetComponent(out SpriteRenderer sprite)) sprite.color = Color.Lerp(sprite.color, Color.black, 0.6f);
         Invoke(nameof(ShowResult), resultDelay);
     }
 

@@ -3857,7 +3857,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 073797afb82c5a1438f328866b10b3f0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_ComponentVersion: 3
+  m_ComponentVersion: 2
   m_LightType: 4
   m_BlendStyleIndex: 0
   m_FalloffIntensity: 0.5
@@ -13007,7 +13007,7 @@ MonoBehaviour:
   goalPlatform: {fileID: 0}
   completeColor: {r: 0.45, g: 0.95, b: 0.6, a: 1}
   menuScene: Intro
-  nextScene: 
+  nextScene: Level4
   completeMessage: Level 3 complete!
   winScene: Win
   loseScene: Lose
