@@ -18,11 +18,16 @@ public class IntroScreen : MonoBehaviour
     int selected;
     bool stickHeld;
     GUIStyle titleStyle, buttonStyle;
+    readonly HelpModal help = new();
 
     bool HasLevels => Application.CanStreamedLevelBeLoaded(firstLevelScene);
 
+    void OnDestroy() => help.Dispose();
+
     void Update()
     {
+        if (help.Poll()) return;
+
         var kb = Keyboard.current;
         var pad = Gamepad.current;
 
@@ -72,6 +77,12 @@ public class IntroScreen : MonoBehaviour
 
     void OnGUI()
     {
+        if (help.IsOpen)
+        {
+            help.Draw(HelpModal.Controls);
+            return;
+        }
+
         titleStyle ??= new GUIStyle(GUI.skin.label) { fontSize = 64, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
         buttonStyle ??= new GUIStyle(GUI.skin.button) { fontSize = 28, fontStyle = FontStyle.Bold };
 
@@ -86,5 +97,6 @@ public class IntroScreen : MonoBehaviour
             if (GUI.Button(rect, i == selected ? $"> {text} <" : text, buttonStyle)) Choose(i);
         }
         GUI.backgroundColor = color;
+        help.Draw(HelpModal.Controls);
     }
 }

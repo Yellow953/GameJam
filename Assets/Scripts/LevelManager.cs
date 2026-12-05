@@ -7,7 +7,8 @@ using UnityEngine.SceneManagement;
 // It's lost if the two players touch: they stick together and freeze. R restarts.
 // Either way the Win or Lose scene follows.
 // Esc (or gamepad Start) pauses: time stops, so everything holds its place until Resume.
-// Also draws the hints and the pause menu (placeholder OnGUI until there's real UI).
+// The "?" button (see HelpModal) shows the hints, with time stopped while they're up.
+// Also draws the pause menu (placeholder OnGUI until there's real UI).
 public class LevelManager : MonoBehaviour
 {
     [SerializeField] PlayerController[] players;
@@ -48,27 +49,32 @@ public class LevelManager : MonoBehaviour
 
     int selected;
     bool stickHeld;
-    GUIStyle style, bigStyle, buttonStyle;
-    Texture2D dim;
+    readonly HelpModal help = new();
+    bool pausedBeforeHelp;
+    GUIStyle bigStyle, buttonStyle;
 
     void Awake()
     {
         // Pause state is static, so a fresh level always starts running.
         paused = false;
         Time.timeScale = 1f;
+        help.Toggled += OnHelpToggled;
     }
 
     void OnDestroy()
     {
         paused = false;
         Time.timeScale = 1f;
-        if (dim) Destroy(dim);
+        help.Dispose();
     }
 
     void Update()
     {
         var kb = Keyboard.current;
         var pad = Gamepad.current;
+
+        // Nothing else reacts while the help modal is up.
+        if (help.Poll()) return;
 
         if ((kb != null && kb.escapeKey.wasPressedThisFrame) || (pad != null && pad.startButton.wasPressedThisFrame))
         {
@@ -200,30 +206,28 @@ public class LevelManager : MonoBehaviour
 
     void OnGUI()
     {
-        style ??= new GUIStyle(GUI.skin.label) { fontSize = 18, fontStyle = FontStyle.Bold };
-        bigStyle ??= new GUIStyle(style) { fontSize = 40, alignment = TextAnchor.MiddleCenter };
+        bigStyle ??= new GUIStyle(GUI.skin.label) { fontSize = 40, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
+        buttonStyle ??= new GUIStyle(GUI.skin.button) { fontSize = 28, fontStyle = FontStyle.Bold };
 
-        float y = 12f;
-        foreach (var hint in hints)
+        if (paused && !help.IsOpen) DrawPauseMenu();
+        help.Draw(hints);
+    }
+
+    // Time stops while the modal is up. Closing goes back to the game, or the pause menu.
+    void OnHelpToggled(bool open)
+    {
+        if (open)
         {
-            Label(new Rect(16f, y, 1200f, 28f), hint, style);
-            y += 26f;
+            pausedBeforeHelp = paused;
+            if (!paused) Pause();
         }
-        if (paused) DrawPauseMenu();
+        else if (!pausedBeforeHelp) Resume();
     }
 
     void DrawPauseMenu()
     {
-        if (!dim)
-        {
-            dim = new Texture2D(1, 1);
-            dim.SetPixel(0, 0, new Color(0f, 0f, 0f, 0.55f));
-            dim.Apply();
-        }
-        buttonStyle ??= new GUIStyle(GUI.skin.button) { fontSize = 28, fontStyle = FontStyle.Bold };
-
-        GUI.DrawTexture(new Rect(0f, 0f, Screen.width, Screen.height), dim);
-        Label(new Rect(0f, Screen.height * 0.28f, Screen.width, 60f), "Paused", bigStyle);
+        HelpModal.DrawDim();
+        HelpModal.Label(new Rect(0f, Screen.height * 0.28f, Screen.width, 60f), "Paused", bigStyle);
 
         var color = GUI.backgroundColor;
         for (int i = 0; i < PauseOptions.Length; i++)
@@ -233,15 +237,5 @@ public class LevelManager : MonoBehaviour
             if (GUI.Button(rect, i == selected ? $"> {PauseOptions[i]} <" : PauseOptions[i], buttonStyle)) Choose(i);
         }
         GUI.backgroundColor = color;
-    }
-
-    static void Label(Rect rect, string text, GUIStyle style)
-    {
-        var color = style.normal.textColor;
-        style.normal.textColor = new Color(0f, 0f, 0f, 0.5f);
-        GUI.Label(new Rect(rect.x + 2f, rect.y + 2f, rect.width, rect.height), text, style);
-        style.normal.textColor = Color.white;
-        GUI.Label(rect, text, style);
-        style.normal.textColor = color;
     }
 }

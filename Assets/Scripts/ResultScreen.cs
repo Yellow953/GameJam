@@ -16,6 +16,7 @@ public class ResultScreen : MonoBehaviour
     readonly List<string> labels = new();
     readonly List<string> scenes = new();
     string[] options;
+    readonly HelpModal help = new();
 
     void Awake()
     {
@@ -33,17 +34,28 @@ public class ResultScreen : MonoBehaviour
         scenes.Add(scene);
     }
 
+    void OnDestroy() => help.Dispose();
+
     void Update()
     {
+        if (help.Poll()) return;
+
         int choice = menu.Poll(options.Length);
         if (choice >= 0) SceneManager.LoadScene(scenes[choice]);
     }
 
     void OnGUI()
     {
+        if (help.IsOpen)
+        {
+            help.Draw(HelpModal.Controls);
+            return;
+        }
+
         menu.Draw(title, options);
         if (offerNextLevel && !string.IsNullOrEmpty(Message))
             GUI.Label(new Rect(0f, Screen.height * 0.35f, Screen.width, 30f), Message,
                 new GUIStyle(GUI.skin.label) { fontSize = 22, alignment = TextAnchor.MiddleCenter });
+        help.Draw(HelpModal.Controls);
     }
 }
