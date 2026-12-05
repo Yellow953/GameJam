@@ -40,6 +40,8 @@ public class PlayerController : MonoBehaviour
     public PlayerAbility Ability => ability;
     public bool IsGrounded { get; private set; }
     public bool IsOnWire => wire;
+    // -1 looking left, 1 looking right.
+    public float Facing => facing;
 
     Rigidbody2D body;
     CircleCollider2D circle;

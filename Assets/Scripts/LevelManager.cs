@@ -2,13 +2,16 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
-// Level flow: the level is done when every player stands in the goal zone together.
+// Level flow: if the level has plugs, it's done when all of them are plugged in;
+// otherwise when every player stands in the goal zone together.
 // It's lost if the two players touch: they stick together and freeze. R restarts.
 // Esc (or gamepad Start) pauses: time stops, so everything holds its place until Resume.
 // Also draws the hints and the pause menu (placeholder OnGUI until there's real UI).
 public class LevelManager : MonoBehaviour
 {
     [SerializeField] PlayerController[] players;
+    [Tooltip("If any are listed, plugging them all in wins and the goal zone is ignored.")]
+    [SerializeField] Plug[] plugs;
     [SerializeField] Collider2D goalZone;
     [SerializeField] SpriteRenderer goalPlatform;
     [SerializeField] Color completeColor = new(0.45f, 0.95f, 0.6f);
@@ -81,11 +84,24 @@ public class LevelManager : MonoBehaviour
             LoadScene(nextScene);
 
         if (IsComplete || IsGameOver) return;
-        foreach (var player in players)
-            if (!player.IsGrounded || !goalZone.OverlapPoint(player.transform.position)) return;
+        if (!ObjectiveMet()) return;
 
         IsComplete = true;
         if (goalPlatform) goalPlatform.color = completeColor;
+    }
+
+    bool ObjectiveMet()
+    {
+        if (plugs != null && plugs.Length > 0)
+        {
+            foreach (var plug in plugs)
+                if (!plug.IsPlugged) return false;
+            return true;
+        }
+
+        foreach (var player in players)
+            if (!player.IsGrounded || !goalZone.OverlapPoint(player.transform.position)) return false;
+        return true;
     }
 
     // Checked on the physics step so a fast dash can't slip past between frames.
