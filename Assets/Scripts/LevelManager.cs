@@ -89,6 +89,8 @@ public class LevelManager : MonoBehaviour
 
         IsComplete = true;
         if (goalPlatform) goalPlatform.color = completeColor;
+        // A win is final: both players freeze where they are, so nobody can walk off and unplug.
+        foreach (var player in players) player.Freeze(player.transform.position);
         Invoke(nameof(ShowResult), resultDelay);
     }
 

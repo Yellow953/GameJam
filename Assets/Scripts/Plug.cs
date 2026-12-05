@@ -3,6 +3,7 @@ using UnityEngine;
 // A plug only its owner can pick up. The owner holds it against themselves (it has no collider, so it
 // never changes where they can go). Bring it to its socket to plug it in; walk away again and it
 // unplugs and comes along, so both players have to be at their sockets at the same time.
+[RequireComponent(typeof(PlugCable))] // every plug gets a cable back to where it was collected
 public class Plug : MonoBehaviour
 {
     [SerializeField] PlayerController owner;

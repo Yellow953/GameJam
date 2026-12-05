@@ -2681,7 +2681,7 @@ MonoBehaviour:
   goalPlatform: {fileID: 0}
   completeColor: {r: 0.45, g: 0.95, b: 0.6, a: 1}
   menuScene: Intro
-  nextScene: 
+  nextScene: Level2
   completeMessage: Level 1 complete!
   winScene: Win
   loseScene: Lose
@@ -3757,7 +3757,8 @@ MonoBehaviour:
   pluggedColor: {r: 0.45, g: 0.95, b: 0.6, a: 1}
   pickupRadius: 0.7
   plugRadius: 0.7
-  trailDistance: 0.7
+  unplugRadius: 1
+  holdOffset: {x: 0.45, y: -0.05}
 --- !u!4 &1422846081
 Transform:
   m_ObjectHideFlags: 0
@@ -5066,7 +5067,8 @@ MonoBehaviour:
   pluggedColor: {r: 0.45, g: 0.95, b: 0.6, a: 1}
   pickupRadius: 0.7
   plugRadius: 0.7
-  trailDistance: 0.7
+  unplugRadius: 1
+  holdOffset: {x: 0.45, y: -0.05}
 --- !u!1 &1866231034
 GameObject:
   m_ObjectHideFlags: 0

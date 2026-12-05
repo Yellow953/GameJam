@@ -19,6 +19,23 @@ public class PlugCable : MonoBehaviour
     LineRenderer line;
     Vector3 anchor;
 
+#if UNITY_EDITOR
+    // Sets the line up when the component is added (Plug adds it automatically), so new plugs get a
+    // working cable without any setup.
+    void Reset()
+    {
+        var lineRenderer = GetComponent<LineRenderer>();
+        lineRenderer.sharedMaterial = UnityEditor.AssetDatabase.LoadAssetAtPath<Material>(
+            "Packages/com.unity.render-pipelines.universal/Runtime/Materials/Sprite-Unlit-Default.mat");
+        lineRenderer.widthMultiplier = 0.08f;
+        lineRenderer.numCapVertices = 4;
+        lineRenderer.numCornerVertices = 2;
+        lineRenderer.sortingOrder = 9; // under the players and plugs, over the level
+        lineRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        lineRenderer.receiveShadows = false;
+    }
+#endif
+
     void Awake()
     {
         line = GetComponent<LineRenderer>();
