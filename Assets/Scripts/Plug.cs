@@ -24,7 +24,25 @@ public class Plug : MonoBehaviour
 
     void Awake()
     {
-        if (socketRenderer) socketIdleColor = socketRenderer.color;
+        if (!socketRenderer) return;
+        socketIdleColor = socketRenderer.color;
+        UseSocketArt();
+    }
+
+    // Draws the socket face, tinted with the socket's colour, and shrinks its +/- mark to fit between
+    // the two holes.
+    void UseSocketArt()
+    {
+        var face = ArtSprites.Get("SocketFace", 1f, new Vector2(0.5f, 0.5f));
+        if (!face) return;
+        socketRenderer.sprite = face;
+        // The drawing is shaded, so brighten the tint to keep the two sockets easy to tell apart.
+        socketIdleColor = Color.Lerp(socketIdleColor, Color.white, 0.25f);
+        socketRenderer.color = socketIdleColor;
+
+        foreach (Transform part in socketRenderer.transform.parent)
+            if (part.name == "Stem" || part.name == "Bar")
+                part.localScale = Vector3.Scale(part.localScale, new Vector3(0.5f, 0.5f, 1f));
     }
 
     void FixedUpdate()

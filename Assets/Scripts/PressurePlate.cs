@@ -13,10 +13,31 @@ public class PressurePlate : MonoBehaviour
     public bool IsPressed { get; private set; }
 
     Vector3 plateRest;
+    SpriteRenderer art;
+    Sprite upSprite, downSprite;
 
     void Awake()
     {
-        if (plate) plateRest = plate.transform.localPosition;
+        if (!plate) return;
+        plateRest = plate.transform.localPosition;
+        UseArt();
+    }
+
+    // Swaps the plain bar for the drawn button, if the drawings are there.
+    void UseArt()
+    {
+        var bottomCentre = new Vector2(0.5f, 0f);
+        upSprite = ArtSprites.Get("ButtonUp", 1.2f, bottomCentre);
+        downSprite = ArtSprites.Get("ButtonDown", 1.2f, bottomCentre);
+        if (!upSprite || !downSprite) return;
+
+        art = new GameObject("Art").AddComponent<SpriteRenderer>();
+        art.transform.SetParent(transform, false);
+        art.sprite = upSprite;
+        art.sharedMaterial = plate.sharedMaterial;
+        art.sortingLayerID = plate.sortingLayerID;
+        art.sortingOrder = plate.sortingOrder;
+        plate.enabled = false;
     }
 
     void FixedUpdate()
@@ -29,6 +50,7 @@ public class PressurePlate : MonoBehaviour
                 break;
             }
 
+        if (art) art.sprite = IsPressed ? downSprite : upSprite;
         if (!plate) return;
         plate.color = IsPressed ? pressedColor : idleColor;
         plate.transform.localPosition = plateRest + (IsPressed ? Vector3.down * 0.06f : Vector3.zero);
