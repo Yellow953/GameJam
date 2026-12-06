@@ -115,10 +115,15 @@ public class MenuList
         // 9-sliced, so the rounded corners keep their shape at any size.
         panelStyle ??= new GUIStyle { border = new RectOffset(26, 26, 26, 26) };
         panelStyle.normal.background = panelTex;
-        GUI.color = new Color(1f, 0.4f, 0.75f, 0.2f * t);
-        panelStyle.Draw(new Rect(panel.x - 8f, panel.y - 8f, panel.width + 16f, panel.height + 16f), GUIContent.none, false, false, false, false);
+        // GUIStyle.Draw only works while painting; on the other OnGUI passes (layout, mouse, keys) it throws,
+        // which skipped the buttons below and lost their clicks.
+        if (Event.current.type == EventType.Repaint)
+        {
+            GUI.color = new Color(1f, 0.4f, 0.75f, 0.2f * t);
+            panelStyle.Draw(new Rect(panel.x - 8f, panel.y - 8f, panel.width + 16f, panel.height + 16f), GUIContent.none, false, false, false, false);
+        }
         GUI.color = new Color(1f, 1f, 1f, t);
-        panelStyle.Draw(panel, GUIContent.none, false, false, false, false);
+        if (Event.current.type == EventType.Repaint) panelStyle.Draw(panel, GUIContent.none, false, false, false, false);
 
         // Title with a drop shadow.
         var titleRect = new Rect(panel.x, panel.y + 26f, panel.width, 80f);
