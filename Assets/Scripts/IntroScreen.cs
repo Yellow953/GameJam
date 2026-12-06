@@ -13,13 +13,45 @@ public class IntroScreen : MonoBehaviour
     [Tooltip("Scene loaded by Start (the tutorial, Level 0, which leads into Level 1). It must also be in the Build Settings scene list.")]
     [SerializeField] string startScene = "Level0";
 
-    const int StartOption = 0, QuitOption = 1, OptionCount = 2;
+    const int StartOption = 0, LevelsOption = 1, QuitOption = 2, OptionCount = 3;
+    const float ButtonScale = 0.55f; // the menu.psd buttons are big; draw them smaller
     // The layout of menu.psd, in its 1920 x 1080 canvas pixels.
     static readonly Vector2 CanvasSize = new(1920f, 1080f);
     static readonly Rect TitleGlow = new(316, 129, 1279, 264), Title = new(385, 208, 1146, 99);
-    static readonly Rect[] Buttons = { new(608, 484, 705, 199), new(714, 758, 520, 147) };
-    static readonly Rect[] Labels = { new(679, 523, 558, 115), new(825, 785, 295, 104) };
-    static readonly string[] ButtonArt = { "MenuStartButton", "MenuQuitButton" }, LabelArt = { "MenuStartLabel", "MenuQuitLabel" };
+    // Button and label rects are scaled by ButtonScale around the button centre, then the buttons are stacked.
+    static readonly Rect[] Buttons = { Shrink(new(608, 484, 705, 199), 520), Shrink(new(714, 758, 520, 147), 690), Shrink(new(714, 758, 520, 147), 860) };
+    static readonly Rect[] Labels = { Shrink(new(679, 523, 558, 115), 520, new(608, 484, 705, 199)), default, Shrink(new(825, 785, 295, 104), 860, new(714, 758, 520, 147)) };
+    static readonly string[] ButtonArt = { "MenuStartButton", "MenuQuitButton", "MenuQuitButton" }, LabelArt = { "MenuStartLabel", null, "MenuQuitLabel" };
+
+    // Scales a rect about its parent button's centre and moves that centre to centreY.
+    static Rect Shrink(Rect r, float centreY, Rect? parent = null, float? centreX = null)
+    {
+        var p = parent ?? r;
+        var c = new Vector2(centreX ?? p.center.x, centreY);
+        var offset = (r.center - p.center) * ButtonScale;
+        var size = r.size * ButtonScale;
+        return new Rect(c.x + offset.x - size.x * 0.5f, c.y + offset.y - size.y * 0.5f, size.x, size.y);
+    }
+
+    // Level picker: the same art, a grid of buttons (6 levels, then Back). Scenes must be in the Build Settings list.
+    static readonly string[] LevelScenes = { "Level0", "Level1", "Level2", "Level3", "Level4", "Level5" };
+    static readonly string[] LevelLabels = { "MenuTutorialLabel", "MenuLevel1Label", "MenuLevel2Label", "MenuLevel3Label", "MenuLevel4Label", "MenuLevel5Label", "MenuBackLabel" };
+    static readonly Rect[] LevelButtons = BuildLevelButtons();
+    const string ButtonSource = "MenuQuitButton";
+    bool pickingLevel;
+
+    static Rect[] BuildLevelButtons()
+    {
+        var quit = new Rect(714, 758, 520, 147);
+        var rects = new Rect[LevelLabels.Length];
+        for (int i = 0; i < rects.Length; i++)
+        {
+            float x = i < 6 ? (i % 2 == 0 ? 960f - 170f : 960f + 170f) : 960f;
+            float y = i < 6 ? 520f + (i / 2) * 120f : 900f;
+            rects[i] = Shrink(quit, y, null, x);
+        }
+        return rects;
+    }
 
     const string VideoFile = "IntroVideo.mp4";
     static bool videoPlayed;
@@ -94,7 +126,11 @@ public class IntroScreen : MonoBehaviour
             if (kb.wKey.wasPressedThisFrame || kb.upArrowKey.wasPressedThisFrame) move = -1;
             if (kb.sKey.wasPressedThisFrame || kb.downArrowKey.wasPressedThisFrame) move = 1;
             confirm = kb.spaceKey.wasPressedThisFrame || kb.enterKey.wasPressedThisFrame;
-            if (kb.escapeKey.wasPressedThisFrame) selected = QuitOption; // Esc jumps to Quit; confirm to leave
+            if (kb.escapeKey.wasPressedThisFrame)
+            {
+                if (pickingLevel) selected = LevelScenes.Length; // Esc jumps to Back; confirm to leave
+                else selected = QuitOption; // Esc jumps to Quit; confirm to leave
+            }
         }
         if (pad != null)
         {
@@ -109,7 +145,13 @@ public class IntroScreen : MonoBehaviour
             confirm |= pad.buttonSouth.wasPressedThisFrame || pad.startButton.wasPressedThisFrame;
         }
 
-        selected = (selected + move + OptionCount) % OptionCount;
+        if (pickingLevel)
+        {
+            // Grid of two columns, then Back: up/down jump a row.
+            int target = selected == 6 ? (move < 0 ? 4 : 6) : Mathf.Clamp(selected + move * 2, 0, 6);
+            if (move != 0) selected = target;
+        }
+        else selected = (selected + move + OptionCount) % OptionCount;
         if (move != 0) Audio.UiMove();
         if (confirm) Choose(selected);
     }
@@ -117,7 +159,14 @@ public class IntroScreen : MonoBehaviour
     void Choose(int option)
     {
         Audio.UiClick();
+        if (pickingLevel)
+        {
+            if (option < LevelScenes.Length) SceneManager.LoadScene(LevelScenes[option]);
+            else { pickingLevel = false; selected = LevelsOption; }
+            return;
+        }
         if (option == StartOption) SceneManager.LoadScene(startScene);
+        else if (option == LevelsOption) { pickingLevel = true; selected = 0; }
         else Quit();
     }
 
@@ -142,15 +191,27 @@ public class IntroScreen : MonoBehaviour
         var canvas = MenuArt.Canvas.Fit(CanvasSize);
         MenuArt.Draw("MenuTitleGlow", canvas.Place(TitleGlow));
         MenuArt.Draw("MenuTitle", canvas.Place(Title));
-        for (int i = 0; i < OptionCount; i++)
+        var buttons = pickingLevel ? LevelButtons : Buttons;
+        for (int i = 0; i < buttons.Length; i++)
         {
-            var area = canvas.Place(Buttons[i]);
+            var area = canvas.Place(buttons[i]);
             if (Event.current.type == EventType.MouseMove && area.Contains(Event.current.mousePosition)) selected = i;
             // The selected button a little bigger, the other a little darker.
             float grow = i == selected ? 1.06f : 1f, brightness = i == selected ? 1f : 0.75f;
-            MenuArt.Draw(ButtonArt[i], canvas.Place(Buttons[i], grow), brightness);
-            MenuArt.Draw(LabelArt[i], canvas.Place(Labels[i], grow), brightness);
+            string button = pickingLevel ? ButtonSource : ButtonArt[i];
+            MenuArt.Draw(button, canvas.Place(buttons[i], grow), brightness);
+            if (pickingLevel || LabelArt[i] == null) DrawCentred(pickingLevel ? LevelLabels[i] : "MenuLevelsLabel", canvas.Place(buttons[i], grow), brightness);
+            else MenuArt.Draw(LabelArt[i], canvas.Place(Labels[i], grow), brightness);
             if (GUI.Button(area, GUIContent.none, GUIStyle.none)) Choose(i);
         }
+    }
+
+    // A text label image centred on a button, about half its height.
+    static void DrawCentred(string label, Rect button, float brightness)
+    {
+        var tex = MenuArt.Get(label);
+        if (!tex) return;
+        float h = button.height * 0.5f, w = h * tex.width / tex.height;
+        MenuArt.Draw(label, new Rect(button.center.x - w * 0.5f, button.center.y - h * 0.5f, w, h), brightness);
     }
 }
