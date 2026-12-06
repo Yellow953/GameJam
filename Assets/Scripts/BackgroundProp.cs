@@ -11,6 +11,8 @@ public class BackgroundProp : MonoBehaviour
 
     [SerializeField] float fadeSeconds = 1f;
 
+    public float FadeSeconds => fadeSeconds;
+
     SpriteRenderer on;
     float lit;
     bool lighting;
