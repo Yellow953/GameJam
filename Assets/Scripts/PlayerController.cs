@@ -74,11 +74,16 @@ public class PlayerController : MonoBehaviour, IHasArt
     const float CharacterUnitsPerPixel = 1.15f / 117f;
     // The animated version, used when Resources/CharacterAnimators/<Lola|Billy> is there: an Animator with
     // Idle and Walk states (clips in Assets/Animations/Characters, sprites cut from Resources/CharacterSheet),
-    // switched by the "Walking" bool. Each state's speed is set in the Animator window.
+    // switched by the "Walking" bool. Each state's speed is set in the Animator window. With
+    // Resources/CharacterHover (the Character Hover shader) the drawing also floats smoothly while still.
     SpriteRenderer art, plain;
     Color plainColor;
     Animator animator;
     static readonly int WalkingId = Animator.StringToHash("Walking");
+    static readonly int HoverAmountId = Shader.PropertyToID("_HoverAmount"), HoverPhaseId = Shader.PropertyToID("_HoverPhase");
+    const float HoverEase = 3f; // per second: fades in over a third of a second when it stops
+    MaterialPropertyBlock hoverBlock;
+    float hover;
 
     public void ApplyArt()
     {
@@ -93,6 +98,8 @@ public class PlayerController : MonoBehaviour, IHasArt
         if (controller && firstFrame) sprite = firstFrame;
         art = ArtLayer.Add(transform, plain);
         art.sprite = sprite;
+        var hoverMaterial = Resources.Load<Material>("CharacterHover");
+        if (hoverMaterial) art.sharedMaterial = hoverMaterial;
         if (controller && firstFrame && Application.isPlaying)
         {
             if (!art.TryGetComponent(out animator)) animator = art.gameObject.AddComponent<Animator>();
@@ -111,7 +118,15 @@ public class PlayerController : MonoBehaviour, IHasArt
     void LateUpdate()
     {
         if (!art) return;
-        if (animator) animator.SetBool(WalkingId, moveInput != 0f || (!IsGrounded && Mathf.Abs(body.linearVelocity.x) > 0.5f));
+        bool walking = moveInput != 0f || (!IsGrounded && Mathf.Abs(body.linearVelocity.x) > 0.5f);
+        if (animator) animator.SetBool(WalkingId, walking);
+        // Hover while standing still (on the ground or a wire), Billy half a wave after Lola.
+        hover = Mathf.MoveTowards(hover, walking || (!IsGrounded && !wire) ? 0f : 1f, HoverEase * Time.deltaTime);
+        hoverBlock ??= new MaterialPropertyBlock();
+        art.GetPropertyBlock(hoverBlock);
+        hoverBlock.SetFloat(HoverAmountId, hover);
+        hoverBlock.SetFloat(HoverPhaseId, ability == PlayerAbility.Dash ? 0f : 0.5f);
+        art.SetPropertyBlock(hoverBlock);
         art.flipX = facing < 0f;
         float Lum(Color c) => c.r * 0.3f + c.g * 0.59f + c.b * 0.11f;
         float k = Mathf.Clamp01(Lum(plain.color) / Mathf.Max(0.001f, Lum(plainColor)));
