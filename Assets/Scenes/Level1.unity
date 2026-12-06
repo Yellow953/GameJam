@@ -2902,12 +2902,12 @@ MonoBehaviour:
   loseScene: Lose
   backgroundProp: 
   resultDelay: 0.4
-  propHoldSeconds: 2.5
+  winPopupDelay: 3
   collideDelay: 0.6
   glueDistance: 0.1
   hints:
   - 'New: buttons. Stand on a button to open the box with your plug in it.'
-  - 'Take your plug to your top corner. Don''t touch each other!'
+  - Take your plug to your top corner. Don't touch each other!
 --- !u!4 &1074189282
 Transform:
   m_ObjectHideFlags: 0
