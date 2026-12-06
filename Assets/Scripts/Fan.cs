@@ -129,6 +129,8 @@ public class Fan : MonoBehaviour, IHasArt
     public float AirWidth => width;
     public float AirSpeed => speed;
 
+    bool wasPowered;
+
     void FixedUpdate()
     {
         if (!IsPowered) return;
@@ -161,6 +163,8 @@ public class Fan : MonoBehaviour, IHasArt
     void Update()
     {
         bool powered = IsPowered;
+        if (powered && !wasPowered) Audio.PlayAny(1f, "SfxFanActivate", "SfxFanActivate2");
+        wasPowered = powered;
         if (link) link.startColor = link.endColor = powered ? onColor : offColor;
         Spin(powered);
 

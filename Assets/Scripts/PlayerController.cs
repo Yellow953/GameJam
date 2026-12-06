@@ -125,6 +125,7 @@ public class PlayerController : MonoBehaviour, IHasArt
             {
                 LeaveWire();
                 Jump(); // the air jump is still there for a double jump off the wire
+                Audio.Play("SfxDoubleJump");
             }
             else if (ability == PlayerAbility.Dash && abilityPressed)
             {
@@ -141,6 +142,7 @@ public class PlayerController : MonoBehaviour, IHasArt
             {
                 airJumpsLeft--;
                 Jump();
+                Audio.Play("SfxDoubleJump");
             }
         }
         if (abilityPressed && ability == PlayerAbility.Dash && dashAvailable && dashTimer <= 0f) StartDash();
@@ -202,6 +204,7 @@ public class PlayerController : MonoBehaviour, IHasArt
     void StartDash()
     {
         dashAvailable = false;
+        Audio.Play("SfxDash");
         dashTimer = dashDuration;
         float direction = moveInput != 0f ? Mathf.Sign(moveInput) : facing;
         body.gravityScale = 0f;

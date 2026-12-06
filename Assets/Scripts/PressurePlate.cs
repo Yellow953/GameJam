@@ -39,6 +39,7 @@ public class PressurePlate : MonoBehaviour, IHasArt
 
     void FixedUpdate()
     {
+        bool wasPressed = IsPressed;
         IsPressed = false;
         foreach (var hit in Physics2D.OverlapBoxAll((Vector2)transform.position + detectOffset, detectSize, 0f))
             if (hit.attachedRigidbody && hit.attachedRigidbody.TryGetComponent(out PlayerController _))
@@ -47,6 +48,7 @@ public class PressurePlate : MonoBehaviour, IHasArt
                 break;
             }
 
+        if (IsPressed && !wasPressed) Audio.Play("SfxButtonPress");
         if (art) art.sprite = IsPressed ? downSprite : upSprite;
         if (!plate) return;
         plate.color = IsPressed ? pressedColor : idleColor;

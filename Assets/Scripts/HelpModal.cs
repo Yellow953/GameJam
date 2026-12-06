@@ -41,10 +41,11 @@ public class HelpModal : IDisposable
         return true;
     }
 
-    public void Open() { if (!IsOpen) Set(true); }
+    public void Open() { if (!IsOpen) Set(true, false); }
 
-    void Set(bool open)
+    void Set(bool open, bool sound = true)
     {
+        if (sound) Audio.UiPanel();
         IsOpen = open;
         Toggled?.Invoke(open);
     }

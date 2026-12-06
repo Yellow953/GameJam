@@ -73,8 +73,10 @@ public class Laser : MonoBehaviour
     void UpdateState()
     {
         float t = Mathf.Repeat(clock, offTime + warnTime + onTime);
+        bool wasOn = IsOn;
         IsWarning = t >= offTime && t < offTime + warnTime;
         IsOn = t >= offTime + warnTime;
+        if (IsOn && !wasOn && Time.timeSinceLevelLoad > 0.1f) Audio.Play("SfxLaser", 0.7f);
     }
 
     void UpdateLook()

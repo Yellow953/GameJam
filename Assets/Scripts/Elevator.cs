@@ -15,6 +15,7 @@ public class Elevator : MonoBehaviour
     Rigidbody2D body;
     BoxCollider2D box;
     float bottom;
+    bool wasUp;
 
     void Awake()
     {
@@ -28,6 +29,8 @@ public class Elevator : MonoBehaviour
         bool up = false;
         foreach (var plate in plates)
             if (plate && plate.IsPressed) up = true;
+        if (up && !wasUp) Audio.Play("SfxElevatorActivate");
+        wasUp = up;
 
         float y = Mathf.MoveTowards(body.position.y, up ? bottom + rise : bottom, speed * Time.fixedDeltaTime);
         if (y < body.position.y && PlayerUnderneath()) y = body.position.y;

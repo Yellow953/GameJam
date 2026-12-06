@@ -43,6 +43,7 @@ public class MenuList
         }
 
         selected = (selected + move + count) % count;
+        if (move != 0) Audio.UiMove();
         int result = clicked >= 0 ? clicked : confirm ? selected : -1;
         clicked = -1;
         return result;

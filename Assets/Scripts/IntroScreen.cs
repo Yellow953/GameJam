@@ -47,11 +47,13 @@ public class IntroScreen : MonoBehaviour
         }
 
         selected = (selected + move + OptionCount) % OptionCount;
+        if (move != 0) Audio.UiMove();
         if (confirm) Choose(selected);
     }
 
     void Choose(int option)
     {
+        Audio.UiClick();
         if (option == StartOption) SceneManager.LoadScene(startScene);
         else Quit();
     }

@@ -67,7 +67,11 @@ public class LevelManager : MonoBehaviour
     }
 
     // Every level opens on the guide, with the game paused until it's closed.
-    void Start() => help.Open();
+    void Start()
+    {
+        help.Open();
+        Audio.Play("Notification");
+    }
 
     void OnDestroy()
     {
@@ -86,6 +90,7 @@ public class LevelManager : MonoBehaviour
 
         if ((kb != null && kb.escapeKey.wasPressedThisFrame) || (pad != null && pad.startButton.wasPressedThisFrame))
         {
+            Audio.UiPanel();
             if (paused) Resume();
             else Pause();
             return;
@@ -136,6 +141,7 @@ public class LevelManager : MonoBehaviour
     void GameOver()
     {
         IsGameOver = true;
+        Audio.Play("SfxPlayersCollide");
 
         // Close any remaining gap (or overlap) so they visibly stick together.
         Vector2 first = players[0].transform.position;
@@ -213,11 +219,13 @@ public class LevelManager : MonoBehaviour
         }
 
         selected = (selected + move + PauseOptions.Length) % PauseOptions.Length;
+        if (move != 0) Audio.UiMove();
         if (confirm) Choose(selected);
     }
 
     void Choose(int option)
     {
+        Audio.UiClick();
         if (option == 0) Resume();
         else if (option == 1) LoadScene(menuScene);
         else Quit();
@@ -237,7 +245,11 @@ public class LevelManager : MonoBehaviour
         if (paused && !help.IsOpen) DrawPauseMenu();
         help.Draw(hints);
         // The menu button, top left, opens the pause menu.
-        if (!paused && !help.IsOpen && help.DrawMenuButton()) Pause();
+        if (!paused && !help.IsOpen && help.DrawMenuButton())
+        {
+            Audio.UiPanel();
+            Pause();
+        }
     }
 
     // Time stops while the modal is up. Closing goes back to the game, or the pause menu.
