@@ -7138,6 +7138,7 @@ MonoBehaviour:
   completeMessage: Level 4 complete!
   winScene: Win
   loseScene: Lose
+  backgroundProp: Wheel
   resultDelay: 0.4
   glueDistance: 0.1
   hints:

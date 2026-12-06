@@ -23,6 +23,8 @@ public class LevelManager : MonoBehaviour
     [SerializeField] string nextScene = "";
     [SerializeField] string completeMessage = "Level complete!";
     [SerializeField] string loseScene = "Lose";
+    [Tooltip("Landmark in the background (Resources/Props: Wheel, Carousel, Tree). Dark while playing, lights up on a win. Empty = none.")]
+    [SerializeField] string backgroundProp = "";
     [Tooltip("Seconds to see what happened before the win popup or Lose scene shows.")]
     [SerializeField] float resultDelay = 0.4f;
     [Tooltip("Game over when the gap between the two players is this small (world units).")]
@@ -59,6 +61,7 @@ public class LevelManager : MonoBehaviour
     string[] winOptions;
     readonly HelpModal help = new();
     bool pausedBeforeHelp;
+    BackgroundProp prop;
 
     void Awake()
     {
@@ -67,6 +70,7 @@ public class LevelManager : MonoBehaviour
         winShown = false;
         Time.timeScale = 1f;
         help.Toggled += OnHelpToggled;
+        prop = BackgroundProp.Spawn(backgroundProp);
     }
 
     // Every level opens on the guide, with the game paused until it's closed.
@@ -120,6 +124,7 @@ public class LevelManager : MonoBehaviour
         IsComplete = true;
         if (plugs != null) foreach (var plug in plugs) plug.Lock();
         if (goalPlatform) goalPlatform.color = completeColor;
+        if (prop) prop.Light();
         // A win is final: both players freeze where they are, so nobody can walk off and unplug.
         foreach (var player in players) player.Freeze(player.transform.position);
         Invoke(nameof(ShowResult), resultDelay);

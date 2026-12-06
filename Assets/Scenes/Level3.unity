@@ -13499,6 +13499,7 @@ MonoBehaviour:
   completeMessage: Level 3 complete!
   winScene: Win
   loseScene: Lose
+  backgroundProp: Carousel
   resultDelay: 0.4
   glueDistance: 0.1
   hints:

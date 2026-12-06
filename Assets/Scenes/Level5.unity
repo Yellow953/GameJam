@@ -9232,6 +9232,7 @@ MonoBehaviour:
   completeMessage: Level 5 complete!
   winScene: Win
   loseScene: Lose
+  backgroundProp: Tree
   resultDelay: 0.4
   glueDistance: 0.1
   hints:
