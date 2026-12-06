@@ -13503,11 +13503,8 @@ MonoBehaviour:
   resultDelay: 0.4
   glueDistance: 0.1
   hints:
-  - +   A / D move    W jump    Left Shift dash
-  - '-   Left / Right move    Up jump (press again in the air to double jump)'
-  - + riding the left wall wire powers the side fan, - riding the box's top wire
-    the bottom one. Hold the button to raise the elevator.
-  - Plug in + and - in the top chamber.   Don't touch!   R restart   Esc pause
+  - 'New: fans and an elevator. + riding the left wall wire powers the side fan, - riding the box''s top wire powers the bottom one.'
+  - 'Hold the button to raise the elevator. Plug in + and - in the top chamber.'
 --- !u!4 &2110513236
 Transform:
   m_ObjectHideFlags: 0

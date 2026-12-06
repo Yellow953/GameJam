@@ -256,6 +256,9 @@ public class PlayerController : MonoBehaviour, IHasArt
         if (wire || (target == lastWire && Time.time < regrabTime)) return;
 
         wire = target;
+        Tip.Show("wire", ability == PlayerAbility.Dash
+            ? "Riding a wire! You travel back and forth along it. Dash (Left Shift / Cross) to jump off."
+            : "Riding a wire! You travel back and forth along it. Jump (Up / Square) to get off.");
         wireDistance = target.ClosestDistance(body.position);
         wireHeading = wireDistance < target.Length * 0.5f ? 1f : -1f; // head for the far end first
         dashTimer = 0f;

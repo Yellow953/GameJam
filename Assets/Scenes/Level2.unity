@@ -6788,10 +6788,8 @@ MonoBehaviour:
   collideDelay: 0.6
   glueDistance: 0.1
   hints:
-  - +   A / D move    W jump    Left Shift dash
-  - '-   Left / Right move    Up jump (press again in the air to double jump)'
-  - Hold a button to open the other one's plug box. Don't touch each other!
-  - Plug in both at the top to win.   R restart   Esc pause
+  - 'New: wires. Touch a wire to ride it back and forth. Only your own move gets you off: + dashes, - jumps.'
+  - 'Hold a button to open the other one''s plug box. Plug in both at the top.'
 --- !u!4 &2110513236
 Transform:
   m_ObjectHideFlags: 0

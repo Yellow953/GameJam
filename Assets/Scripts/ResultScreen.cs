@@ -120,11 +120,11 @@ public class ResultScreen : MonoBehaviour
         DrawBubble(canvas);
         if (help.IsOpen)
         {
-            help.Draw(HelpModal.Controls);
+            help.Draw(HelpModal.NoHints);
             return;
         }
         DrawButtons(canvas);
-        help.Draw(HelpModal.Controls);
+        help.Draw(HelpModal.NoHints);
     }
 
     // Wobbles on his feet: a rocking tilt, a side to side slide and a squash and stretch, each at its own

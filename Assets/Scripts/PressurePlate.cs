@@ -48,7 +48,11 @@ public class PressurePlate : MonoBehaviour, IHasArt
                 break;
             }
 
-        if (IsPressed && !wasPressed) Audio.Play("SfxButtonPress");
+        if (IsPressed && !wasPressed)
+        {
+            Audio.Play("SfxButtonPress");
+            Tip.Show("button", "Buttons only work while someone stands on them. Step off and they let go.");
+        }
         if (art) art.sprite = IsPressed ? downSprite : upSprite;
         if (!plate) return;
         plate.color = IsPressed ? pressedColor : idleColor;

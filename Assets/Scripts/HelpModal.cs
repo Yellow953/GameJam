@@ -6,21 +6,35 @@ using UnityEngine.InputSystem;
 // H or gamepad Select also open it (placeholder OnGUI until there's real UI).
 public class HelpModal : IDisposable
 {
-    // For the menu screens; levels list their own hints.
-    public static readonly string[] Controls =
+    static readonly string[] ColumnNames = { "Keyboard", "Controller" };
+
+    // One list per column, both always visible. Each player has their own controller.
+    static readonly string[][] ColumnControls =
     {
-        "+   A / D move    W jump    Left Shift dash",
-        "-   Left / Right move    Up jump (press again in the air to double jump)",
-        "Plug in to win. Don't touch each other!",
-        "In a level:   R restart   Esc / Start pause",
-        "Menus:   W / S, arrows, d-pad or stick to pick    Space / Enter / A to confirm    Esc / B to go back",
+        new[]
+        {
+            "+  A / D move\nW jump\nLeft Shift dash",
+            "-  Left / Right move\nUp jump (again in the air to double jump)",
+            "Menus: W / S or arrows pick, Space / Enter confirm, Esc back",
+            "In a level: R restart, Esc pause, H this guide",
+        },
+        new[]
+        {
+            "Each player uses their own controller.",
+            "Move: left stick or d-pad\nJump: Square (X on Xbox)\n+ dash: Cross (A) or R1\n- double jump: Cross (A) in the air",
+            "Menus: stick or d-pad pick, Cross (A) confirm, Circle (B) back",
+            "In a level: Start pause, Select this guide",
+        },
     };
+
+    // Shown on the menu screens, which have no level hints.
+    public static readonly string[] NoHints = System.Array.Empty<string>();
 
     public bool IsOpen { get; private set; }
     // True when the modal opens, false when it closes.
     public event Action<bool> Toggled;
 
-    GUIStyle textStyle, markStyle;
+    GUIStyle textStyle, markStyle, headStyle;
     Texture2D badge;
 
     // Call first thing in Update. True means the modal took this frame's input.
@@ -62,12 +76,19 @@ public class HelpModal : IDisposable
 
     void DrawPanel(string[] hints)
     {
-        const float padding = 24f, spacing = 12f, titleHeight = 56f, closeHeight = 52f;
-        float width = Mathf.Min(720f, Screen.width - 32f);
-        float textWidth = width - padding * 2f;
+        const float padding = 24f, spacing = 12f, titleHeight = 56f, headHeight = 34f, closeHeight = 52f, gap = 24f;
+        float width = Mathf.Min(900f, Screen.width - 32f);
+        float fullWidth = width - padding * 2f;
+        float columnWidth = (fullWidth - gap) * 0.5f;
+        headStyle ??= new GUIStyle(textStyle) { fontSize = 20, alignment = TextAnchor.MiddleLeft };
+        bool hasHints = hints != null && hints.Length > 0;
 
-        float height = padding * 2f + titleHeight + closeHeight + spacing;
-        foreach (var hint in hints) height += textStyle.CalcHeight(new GUIContent(hint), textWidth) + spacing;
+        // The two columns are as tall as the longer one.
+        float columnsHeight = 0f;
+        foreach (var lines in ColumnControls) columnsHeight = Mathf.Max(columnsHeight, StackHeight(lines, columnWidth, spacing));
+
+        float height = padding * 2f + titleHeight + spacing + headHeight + spacing + columnsHeight + closeHeight + spacing;
+        if (hasHints) height += headHeight + spacing + StackHeight(hints, fullWidth, spacing);
 
         var panel = new Rect((Screen.width - width) * 0.5f, (Screen.height - height) * 0.5f, width, height);
         UiKit.Card(panel);
@@ -75,13 +96,44 @@ public class HelpModal : IDisposable
         float y = panel.y + padding;
         UiKit.Title(new Rect(panel.x, y, width, titleHeight), "How to play");
         y += titleHeight + spacing;
-        foreach (var hint in hints)
+
+        var gold = new Color(1f, 0.86f, 0.3f);
+        for (int i = 0; i < ColumnNames.Length; i++)
         {
-            float h = textStyle.CalcHeight(new GUIContent(hint), textWidth);
-            Label(new Rect(panel.x + padding, y, textWidth, h), hint, textStyle);
-            y += h + spacing;
+            float x = panel.x + padding + i * (columnWidth + gap);
+            Label(new Rect(x, y, columnWidth, headHeight), ColumnNames[i], headStyle, gold);
+            float cy = y + headHeight + spacing;
+            foreach (var line in ColumnControls[i]) cy = Line(x, cy, columnWidth, line, textStyle) + spacing;
         }
-        if (UiKit.Button(new Rect(panel.center.x - 100f, y, 200f, closeHeight), "Close", true)) Set(false);
+        float midX = panel.x + padding + columnWidth + gap * 0.5f;
+        Divider(new Rect(midX - 1f, y, 2f, headHeight + spacing + columnsHeight - spacing));
+        y += headHeight + spacing + columnsHeight;
+
+        if (hasHints)
+        {
+            Divider(new Rect(panel.x + padding, y - spacing * 0.5f - 1f, fullWidth, 2f));
+            Label(new Rect(panel.x + padding, y, fullWidth, headHeight), "In this level", headStyle, gold);
+            y += headHeight + spacing;
+            foreach (var hint in hints) y = Line(panel.x + padding, y, fullWidth, hint, textStyle) + spacing;
+        }
+        if (UiKit.Button(new Rect(panel.center.x - 100f, y, 200f, closeHeight), "Close", false)) Set(false);
+    }
+
+    static void Divider(Rect rect) =>
+        GUI.DrawTexture(rect, Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0f, new Color(1f, 1f, 1f, 0.2f), 0f, 0f);
+
+    float StackHeight(string[] lines, float width, float spacing)
+    {
+        float total = 0f;
+        foreach (var line in lines) total += textStyle.CalcHeight(new GUIContent(line), width) + spacing;
+        return total;
+    }
+
+    static float Line(float x, float y, float width, string text, GUIStyle style)
+    {
+        float h = style.CalcHeight(new GUIContent(text), width);
+        Label(new Rect(x, y, width, h), text, style, Color.white);
+        return y + h;
     }
 
     // Our own badge: the default button skin is see-through and gets lost against the level art.
@@ -137,13 +189,13 @@ public class HelpModal : IDisposable
         return texture;
     }
 
-    static void Label(Rect rect, string text, GUIStyle style)
+    static void Label(Rect rect, string text, GUIStyle style, Color color)
     {
         // Same color in every state, so the text doesn't change when the mouse is over it.
         void Tint(Color c) => style.normal.textColor = style.hover.textColor = style.active.textColor = style.focused.textColor = c;
         Tint(new Color(0f, 0f, 0f, 0.5f));
         GUI.Label(new Rect(rect.x + 2f, rect.y + 2f, rect.width, rect.height), text, style);
-        Tint(Color.white);
+        Tint(color);
         GUI.Label(rect, text, style);
     }
 

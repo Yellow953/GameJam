@@ -2904,10 +2904,8 @@ MonoBehaviour:
   resultDelay: 0.4
   glueDistance: 0.1
   hints:
-  - +   A / D move    W jump    Left Shift dash
-  - '-   Left / Right move    Up jump (press again in the air to double jump)'
-  - Stand on a button to open the box. Grab your plug and take it to your top corner.
-  - Don't touch each other!   R restart   Esc pause
+  - 'New: buttons. Stand on a button to open the box with your plug in it.'
+  - 'Take your plug to your top corner. Don''t touch each other!'
 --- !u!4 &1074189282
 Transform:
   m_ObjectHideFlags: 0

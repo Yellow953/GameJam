@@ -124,7 +124,11 @@ public class Plug : MonoBehaviour, IHasArt
         else if (!IsCarried)
         {
             IsCarried = Vector2.Distance(player, transform.position) <= pickupRadius;
-            if (IsCarried) Audio.Play("SfxPlugPickup");
+            if (IsCarried)
+            {
+                Audio.Play("SfxPlugPickup");
+                Tip.Show("pickup", "You picked up your plug. Carry it to your socket.");
+            }
         }
         else if (!ejected && Vector2.Distance(player, socket.position) <= plugRadius) PlugIn();
     }
@@ -141,6 +145,7 @@ public class Plug : MonoBehaviour, IHasArt
         IsPlugged = true;
         pluggedAt = Time.time;
         Audio.Play("SfxPlugIn");
+        Tip.Show("plugin", "Plugged in! Your partner has to plug in within a second, or the plug pops out.");
         transform.position = socket.position;
         if (socketRenderer) socketRenderer.color = pluggedColor;
     }

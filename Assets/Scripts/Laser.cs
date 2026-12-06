@@ -52,6 +52,7 @@ public class Laser : MonoBehaviour
     {
         clock += Time.deltaTime; // paused time stops the cycle too
         UpdateState();
+        if (IsWarning) Tip.Show("laser", "Lasers flicker just before they fire. Wait for the beam to go off, then run through.");
         UpdateLook();
     }
 

@@ -33,13 +33,8 @@ public class LevelManager : MonoBehaviour
     [SerializeField] float collideDelay = 0.6f;
     [Tooltip("Game over when the gap between the two players is this small (world units).")]
     [SerializeField] float glueDistance = 0.1f;
-    [SerializeField] string[] hints =
-    {
-        "+   A / D move    W jump    Left Shift dash",
-        "-   Left / Right move    Up jump (press again in the air to double jump)",
-        "Touch a wire to ride it back and forth. Only your ability gets you off: + dashes, - jumps.",
-        "Get both of you onto the middle platform.   R restart   Esc pause",
-    };
+    [Tooltip("What's new in this level, shown under the controls in the help modal. Leave empty for none.")]
+    [SerializeField] string[] hints = { };
 
     static readonly string[] PauseOptions = { "Resume", "Main Menu", "Quit" }; // R still restarts
     // The layout of pause menu.psd, in its 1000 x 1000 canvas pixels.
@@ -75,6 +70,7 @@ public class LevelManager : MonoBehaviour
         paused = false;
         winShown = false;
         Time.timeScale = 1f;
+        Tip.Reset();
         help.Toggled += OnHelpToggled;
         prop = BackgroundProp.Spawn(backgroundProp);
     }
@@ -299,6 +295,7 @@ public class LevelManager : MonoBehaviour
         }
         if (paused && !help.IsOpen) DrawPauseMenu();
         help.Draw(hints);
+        if (!paused && !help.IsOpen) Tip.Draw();
         // The menu button, top left, opens the pause menu.
         if (!paused && !help.IsOpen && help.DrawMenuButton())
         {

@@ -44,6 +44,7 @@ public class Door : MonoBehaviour, IHasArt
         IsOpen = false;
         foreach (var plate in plates)
             if (plate && plate.IsPressed) IsOpen = true;
+        if (IsOpen) Tip.Show("door", "A door opens while its button is held. Its button may be far away, so work together.");
 
         // The collider switches off as soon as it starts opening, so nobody gets stuck on a half-open door.
         blocker.enabled = !IsOpen;

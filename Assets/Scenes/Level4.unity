@@ -7142,12 +7142,8 @@ MonoBehaviour:
   resultDelay: 0.4
   glueDistance: 0.1
   hints:
-  - +   A / D move    W jump    Left Shift dash
-  - '-   Left / Right move    Up jump (press again in the air to double jump)'
-  - Your plug is on the other side. A button opens the box across from it. Lasers
-    flicker before they fire!
-  - + on the wire in the middle switches the fan on. Sockets are at the top. Don't
-    touch each other!   R restart   Esc pause
+  - 'New: lasers. They flicker before they fire, so time your run.'
+  - 'Your plug is on the other side: a button opens the box across from it. + on the middle wire switches the fan on.'
 --- !u!4 &1387274712
 Transform:
   m_ObjectHideFlags: 0

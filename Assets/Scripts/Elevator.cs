@@ -29,7 +29,11 @@ public class Elevator : MonoBehaviour
         bool up = false;
         foreach (var plate in plates)
             if (plate && plate.IsPressed) up = true;
-        if (up && !wasUp) Audio.Play("SfxElevatorActivate");
+        if (up && !wasUp)
+        {
+            Audio.Play("SfxElevatorActivate");
+            Tip.Show("elevator", "The elevator rises while its button is held and sinks when you let go. It waits if someone is underneath.");
+        }
         wasUp = up;
 
         float y = Mathf.MoveTowards(body.position.y, up ? bottom + rise : bottom, speed * Time.fixedDeltaTime);

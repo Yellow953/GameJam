@@ -163,7 +163,11 @@ public class Fan : MonoBehaviour, IHasArt
     void Update()
     {
         bool powered = IsPowered;
-        if (powered && !wasPowered) Audio.PlayAny(1f, "SfxFanActivate", "SfxFanActivate2");
+        if (powered && !wasPowered)
+        {
+            Audio.PlayAny(1f, "SfxFanActivate", "SfxFanActivate2");
+            Tip.Show("fan", "A fan switched on. Step into its air to be pushed along. It stops when its wire is let go.");
+        }
         wasPowered = powered;
         if (link) link.startColor = link.endColor = powered ? onColor : offColor;
         Spin(powered);
