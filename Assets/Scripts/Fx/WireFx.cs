@@ -2,7 +2,8 @@ using System.Linq;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// Every wire drawn as glowing lines (cyan, purple, green) bending like vibrating strings, with soft swells
+// Every wire drawn as glowing lines bending like vibrating strings, coloured by who rides it: violet and blue
+// for "+" (vertical wires), warm orange and amber for "-" (horizontal wires), with soft swells
 // of light drifting along (Shaders/FxWaves), in place of the plain wire drawing. Idle it moves slowly and
 // dimly; while someone rides it, it bends faster and brighter and the light flows the rider's way, with
 // sparks coming off the rider and a little crackle each time a swell reaches the end of the wire. When a
@@ -26,9 +27,14 @@ public class WireFx : MonoBehaviour
     static readonly int LengthId = Shader.PropertyToID("_Length"), WidthId = Shader.PropertyToID("_Width"), MarginId = Shader.PropertyToID("_Margin"),
         PhaseId = Shader.PropertyToID("_Phase"), WaveTimeId = Shader.PropertyToID("_WaveTime"),
         SpacingId = Shader.PropertyToID("_PulseSpacing"), IntensityId = Shader.PropertyToID("_Intensity"),
-        WaveHeightId = Shader.PropertyToID("_WaveHeight"), BounceId = Shader.PropertyToID("_Bounce"), BounceAtId = Shader.PropertyToID("_BounceAt");
-    // The waves' colours, for the sparks.
-    static readonly Color[] Tech = { new(0.45f, 0.9f, 1f), new(0.75f, 0.55f, 1f), new(0.5f, 1f, 0.7f) };
+        WaveHeightId = Shader.PropertyToID("_WaveHeight"), BounceId = Shader.PropertyToID("_Bounce"), BounceAtId = Shader.PropertyToID("_BounceAt"),
+        ColorAId = Shader.PropertyToID("_ColorA"), ColorBId = Shader.PropertyToID("_ColorB"), ColorCId = Shader.PropertyToID("_ColorC");
+    // The three waves' colours (bright, so they glow) for each rider, and softer versions for the sparks.
+    static readonly Color[] PlusWaves = { new(0.75f, 0.45f, 1.6f), new(0.45f, 0.6f, 1.5f), new(1.1f, 0.45f, 1.3f) };   // violet, periwinkle, orchid
+    static readonly Color[] MinusWaves = { new(1.6f, 0.7f, 0.25f), new(1.5f, 1.05f, 0.35f), new(1.5f, 0.45f, 0.3f) };  // orange, amber, red-orange
+    static readonly Color[] PlusSparks = { new(0.8f, 0.6f, 1f), new(0.6f, 0.7f, 1f), new(0.95f, 0.6f, 1f) };
+    static readonly Color[] MinusSparks = { new(1f, 0.65f, 0.3f), new(1f, 0.85f, 0.45f), new(1f, 0.5f, 0.35f) };
+    Color[] waves, sparkColours;
     const float PulseSpacing = 1.6f, WaveHeight = 0.375f; // units between swells; half the height the lines bend within
     const float Width = 1.3f; // the strip, with room round the lines for the wire to flex
     // The flex: how far at most (a hard catch or jump), how fast it wobbles, how quickly it settles.
@@ -70,6 +76,9 @@ public class WireFx : MonoBehaviour
         waveTime = Random.Range(0f, 100f); // so wires don't all bend in step
         phase = Random.Range(0f, PulseSpacing);
         block = new MaterialPropertyBlock();
+        bool plus = wire.Rider == PlayerAbility.Dash;
+        waves = plus ? PlusWaves : MinusWaves;
+        sparkColours = plus ? PlusSparks : MinusSparks;
         sparks = Fx.Sparks(transform, line.sortingOrder + 2);
         lastPositions = players.Select(p => (Vector2)p.transform.position).ToArray();
         lastVelocities = new Vector2[players.Length];
@@ -94,6 +103,9 @@ public class WireFx : MonoBehaviour
         waveTime += Mathf.Lerp(IdleBend, RiddenBend, activity) * Time.deltaTime;
         current.GetPropertyBlock(block);
         block.SetFloat(LengthId, wire.Length);
+        block.SetColor(ColorAId, waves[0]);
+        block.SetColor(ColorBId, waves[1]);
+        block.SetColor(ColorCId, waves[2]);
         block.SetFloat(WidthId, Width);
         block.SetFloat(MarginId, Margin);
         block.SetFloat(PhaseId, phase);
@@ -147,7 +159,7 @@ public class WireFx : MonoBehaviour
     float Along(PlayerController player) =>
         Mathf.Clamp(Vector2.Dot((Vector2)player.transform.position - (Vector2)transform.position, wire.Direction), 0f, wire.Length);
 
-    static Color Spark(float white) => Color.Lerp(Tech[Random.Range(0, Tech.Length)], Color.white, white);
+    Color Spark(float white) => Color.Lerp(sparkColours[Random.Range(0, sparkColours.Length)], Color.white, white);
 
     // The swells sit at phase + spacing x (k + 1/2) along the wire. Counting how many have passed each end
     // tells when one arrives at the end it's flowing toward.
