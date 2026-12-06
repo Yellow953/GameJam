@@ -3,7 +3,8 @@
 // rates, so the line flexes rather than scrolls), with soft swells of light drifting along through them.
 // Drawn additively on a strip (a LineRenderer): u runs along it, v across. The script drives the bending
 // with _WaveTime and the swells with _Phase (units travelled, signed), so it can slow both down when
-// nobody's on the wire. Both ends fade in so the lines don't start or stop abruptly.
+// nobody's on the wire. Near each end the bending dies away so every line pinches into one point, where a
+// small glowing node sits; the strip runs _Margin past each end to leave room for it.
 Shader "GameJam/Fx Waves"
 {
     Properties
@@ -14,6 +15,7 @@ Shader "GameJam/Fx Waves"
         [HDR] _ColorC ("Wave 3", Color) = (0.35, 1.3, 0.6, 1)
         _Length ("Length along the strip (world units)", Float) = 1
         _Width ("Width across the strip (world units)", Float) = 0.75
+        _Margin ("How far the strip runs past each end of the wire (world units)", Float) = 0.25
         _Phase ("How far the swells of light have moved (units, signed)", Float) = 0
         _WaveTime ("How far the bending has got (set by script)", Float) = 0
         _PulseSpacing ("Distance between swells of light (units)", Float) = 1.6
@@ -49,7 +51,7 @@ Shader "GameJam/Fx Waves"
 
             CBUFFER_START(UnityPerMaterial)
                 half4 _ColorA, _ColorB, _ColorC;
-                float _Length, _Width, _Phase, _WaveTime, _PulseSpacing, _Intensity;
+                float _Length, _Width, _Margin, _Phase, _WaveTime, _PulseSpacing, _Intensity;
             CBUFFER_END
 
             Varyings vert(Attributes input)
@@ -61,25 +63,46 @@ Shader "GameJam/Fx Waves"
                 return output;
             }
 
-            // Glow of one bending line at this point: a thin bright core and a soft halo around it, by the
-            // distance to the curve (corrected for its slope so steep parts aren't thinner). The curve is two
-            // sine shapes that stay in place (wavelengths l1, l2 in units, offsets o1, o2) with heights
-            // swinging back and forth at rates w1, w2 - a vibrating string, not a moving one.
+            // 1 along the middle of the wire, easing to 0 at both ends: the lines' bending is scaled by it so
+            // they all pinch into the end points.
+            float Envelope(float x)
+            {
+                float taper = min(1.2, _Length * 0.35);
+                return smoothstep(0.0, taper, x) * smoothstep(0.0, taper, _Length - x);
+            }
+
+            // Height of one bending line: two sine shapes that stay in place (wavelengths l1, l2 in units,
+            // offsets o1, o2) with heights swinging back and forth at rates w1, w2 - a vibrating string, not a
+            // moving one - pinched at the ends.
+            float Curve(float x, float amp, float l1, float l2, float o1, float o2, float w1, float w2)
+            {
+                float a1 = amp * sin(_WaveTime * w1 + o2), a2 = amp * 0.55 * sin(_WaveTime * w2 + o1 * 1.7);
+                return (a1 * sin(TWO_PI / l1 * x + o1) + a2 * sin(TWO_PI / l2 * x + o2)) * Envelope(x);
+            }
+
+            // Glow of one line at this point: a thin bright core and a soft halo, by the distance to the curve
+            // (corrected for its slope so steep parts aren't thinner).
             float Line(float x, float y, float amp, float l1, float l2, float o1, float o2, float w1, float w2)
             {
-                float k1 = TWO_PI / l1, k2 = TWO_PI / l2;
-                float a1 = amp * sin(_WaveTime * w1 + o2), a2 = amp * 0.55 * sin(_WaveTime * w2 + o1 * 1.7);
-                float curve = a1 * sin(k1 * x + o1) + a2 * sin(k2 * x + o2);
-                float slope = a1 * k1 * cos(k1 * x + o1) + a2 * k2 * cos(k2 * x + o2);
+                const float e = 0.01;
+                float curve = Curve(x, amp, l1, l2, o1, o2, w1, w2);
+                float slope = (Curve(x + e, amp, l1, l2, o1, o2, w1, w2) - Curve(x - e, amp, l1, l2, o1, o2, w1, w2)) / (2.0 * e);
                 float d = abs(y - curve) / sqrt(1.0 + slope * slope);
                 float core = exp(-d * d / (2.0 * 0.016 * 0.016));
                 float halo = exp(-d / 0.06) * 0.45;
                 return core + halo;
             }
 
+            // A small glowing node at an end point.
+            float Node(float2 p)
+            {
+                float r = length(p);
+                return exp(-r * r / (2.0 * 0.045 * 0.045)) * 1.4 + exp(-r / 0.065) * 0.5;
+            }
+
             half4 frag(Varyings input) : SV_Target
             {
-                float x = input.uv.x * _Length;
+                float x = input.uv.x * (_Length + 2.0 * _Margin) - _Margin; // 0 and _Length are the wire's ends
                 float y = (input.uv.y - 0.5) * _Width;
                 float rim = _Width * 0.5;
 
@@ -96,12 +119,17 @@ Shader "GameJam/Fx Waves"
                 float bump = 0.5 - 0.5 * cos(TWO_PI * (x - _Phase) / _PulseSpacing);
                 bump = bump * bump * bump;
                 float bloom = exp(-y * y / (2.0 * 0.14 * 0.14)) * bump;
-                colour = colour * (0.55 + 1.2 * bump) + (_ColorA.rgb * 0.6 + 0.25) * bloom * 0.45;
+                colour = colour * (0.55 + 1.2 * bump) + (_ColorA.rgb * 0.6 + 0.25) * bloom * 0.45 * Envelope(x);
 
-                // Fade in from each end and out toward the strip's sides.
-                float ends = saturate(x / 0.5) * saturate((_Length - x) / 0.5);
-                float sides = saturate((rim - abs(y)) / (rim * 0.25));
-                return half4(colour * ends * sides * _Intensity * input.color.a, 0);
+                // The lines stop at the end points (softened a touch, under the nodes); the nodes sit on top.
+                float inside = saturate((x + 0.03) / 0.06) * saturate((_Length - x + 0.03) / 0.06);
+                float sides = smoothstep(0.0, rim * 0.5, rim - abs(y));
+                colour = colour * inside * sides
+                       + (_ColorA.rgb * 0.5 + 0.6) * (Node(float2(x, y)) + Node(float2(x - _Length, y)));
+                // Everything dies away before the strip's own edges, so its rectangle never shows.
+                float strip = smoothstep(0.0, _Margin * 0.7, x + _Margin) * smoothstep(0.0, _Margin * 0.7, _Length + _Margin - x)
+                            * smoothstep(0.0, rim * 0.3, rim - abs(y));
+                return half4(colour * strip * _Intensity * input.color.a, 0);
             }
             ENDHLSL
         }

@@ -22,12 +22,13 @@ public class WireFx : MonoBehaviour
             if (!wire.GetComponent<WireFx>()) wire.gameObject.AddComponent<WireFx>();
     }
 
-    static readonly int LengthId = Shader.PropertyToID("_Length"), WidthId = Shader.PropertyToID("_Width"),
+    static readonly int LengthId = Shader.PropertyToID("_Length"), WidthId = Shader.PropertyToID("_Width"), MarginId = Shader.PropertyToID("_Margin"),
         PhaseId = Shader.PropertyToID("_Phase"), WaveTimeId = Shader.PropertyToID("_WaveTime"),
         SpacingId = Shader.PropertyToID("_PulseSpacing"), IntensityId = Shader.PropertyToID("_Intensity");
     // The waves' colours, for the sparks.
     static readonly Color[] Tech = { new(0.45f, 0.9f, 1f), new(0.75f, 0.55f, 1f), new(0.5f, 1f, 0.7f) };
     const float PulseSpacing = 1.6f, Width = 0.75f; // units between swells; across
+    const float Margin = 0.25f; // the strip runs this far past each end, for the glowing end nodes
     // Idle vs ridden: how fast the light drifts (units per second), how fast the lines bend, how bright.
     const float IdleFlow = 0.5f, RiddenFlow = 4.5f, IdleBend = 0.35f, RiddenBend = 1.6f, IdleBrightness = 0.5f;
 
@@ -49,7 +50,7 @@ public class WireFx : MonoBehaviour
         current.transform.SetParent(transform, false);
         current.useWorldSpace = false;
         current.positionCount = 2;
-        current.SetPositions(new[] { Vector3.zero, (Vector3)(wire.Direction * wire.Length) });
+        current.SetPositions(new[] { (Vector3)(-wire.Direction * Margin), (Vector3)(wire.Direction * (wire.Length + Margin)) });
         current.widthMultiplier = Width;
         current.textureMode = LineTextureMode.Stretch;
         current.sharedMaterial = Fx.Waves;
@@ -82,6 +83,7 @@ public class WireFx : MonoBehaviour
         current.GetPropertyBlock(block);
         block.SetFloat(LengthId, wire.Length);
         block.SetFloat(WidthId, Width);
+        block.SetFloat(MarginId, Margin);
         block.SetFloat(PhaseId, phase);
         block.SetFloat(SpacingId, PulseSpacing);
         block.SetFloat(WaveTimeId, waveTime);
