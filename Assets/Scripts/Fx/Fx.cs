@@ -15,6 +15,8 @@ public static class Fx
     public static Material Glow => Load("FxGlow");
     // Oscilloscope-style sine waves for current in a wire (Shaders/FxWaves).
     public static Material Waves => Load("FxWaves");
+    // Confetti flipbook particles (Shaders/FxConfetti, Resources/FxConfetti.png).
+    public static Material Confetti => Load("FxConfetti");
 
     static Material Load(string name)
     {
