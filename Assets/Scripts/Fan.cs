@@ -34,7 +34,7 @@ public class Fan : MonoBehaviour, IHasArt
     [Tooltip("Motion blur across each blade at full speed, as a fraction of the blade picture's height.")]
     [SerializeField, Range(0f, 0.5f)] float maxBlur = 0.3f;
 
-    const float SideWindSink = 1.5f; // how fast a player sinks while a side wind carries them
+    const float SideWindSink = 0.8f; // how fast a player sinks while a side wind carries them
 
     public bool IsPowered
     {

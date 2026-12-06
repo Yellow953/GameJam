@@ -7934,8 +7934,8 @@ Transform:
   m_GameObject: {fileID: 1306752725}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -2.5, y: 17.625, z: 0}
-  m_LocalScale: {x: 1.8000002, y: 0.35000038, z: 1}
+  m_LocalPosition: {x: -2.1000001, y: 17.625, z: 0}
+  m_LocalScale: {x: 1.8000002, y: 0.34999847, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 450414975}
@@ -8507,7 +8507,7 @@ Transform:
   m_GameObject: {fileID: 1335461268}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -3.8, y: 13.3, z: 0}
+  m_LocalPosition: {x: -2.2, y: 13.3, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -8526,7 +8526,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Wire
   axis: 0
-  length: 10.05
+  length: 6.45
   speed: 6
   touchRadius: 0.25
   solidRadius: 0.06
@@ -8569,7 +8569,7 @@ EdgeCollider2D:
   m_EdgeRadius: 0.25
   m_Points:
   - {x: 0, y: 0}
-  - {x: 10.05, y: 0}
+  - {x: 6.45, y: 0}
   m_AdjacentStartPoint: {x: 0, y: 0}
   m_AdjacentEndPoint: {x: 0, y: 0}
   m_UseAdjacentStartPoint: 0
@@ -8625,7 +8625,7 @@ LineRenderer:
   m_MaskInteraction: 0
   m_Positions:
   - {x: 0, y: 0, z: 0}
-  - {x: 10.05, y: 0, z: 0}
+  - {x: 6.45, y: 0, z: 0}
   m_Parameters:
     serializedVersion: 3
     widthMultiplier: 0.6
@@ -12843,8 +12843,8 @@ Transform:
   m_GameObject: {fileID: 1970430334}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 3, y: 17.625, z: 0}
-  m_LocalScale: {x: 1.5999999, y: 0.35000038, z: 1}
+  m_LocalPosition: {x: 2.4, y: 17.625, z: 0}
+  m_LocalScale: {x: 1.5999999, y: 0.34999847, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 450414975}
