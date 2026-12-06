@@ -5,7 +5,7 @@ public enum PlayerAbility { Dash, DoubleJump }
 
 // One of the two players: run, jump, its own ability (dash or double jump), and riding wires.
 [RequireComponent(typeof(Rigidbody2D), typeof(CircleCollider2D))]
-public class PlayerController : MonoBehaviour
+public class PlayerController : MonoBehaviour, IHasArt
 {
     [System.Serializable]
     public struct Controls
@@ -63,6 +63,42 @@ public class PlayerController : MonoBehaviour
         circle.sharedMaterial = new PhysicsMaterial2D("Player") { friction = 0f };
         gravityScale = body.gravityScale;
         spawnPoint = body.position;
+        ApplyArt();
+    }
+
+    // The character drawing in place of the plain circle: Lola for "+" (dash), Billy for "-" (double
+    // jump), standing on the bottom of the circle. Only the look changes; the circle still collides.
+    // Both are drawn at the same scale (Billy's hat makes him a little taller).
+    const float CharacterUnitsPerPixel = 1.15f / 856f; // Lola's picture is 856 px tall: 1.15 units
+    SpriteRenderer art, plain;
+    Color plainColor;
+
+    public void ApplyArt()
+    {
+        string drawing = ability == PlayerAbility.Dash ? "CharacterLola" : "CharacterBilly";
+        var texture = Resources.Load<Texture2D>(drawing);
+        plain = GetComponent<SpriteRenderer>();
+        if (!texture || !plain) return;
+        var sprite = ArtSprites.Get(drawing, texture.height * CharacterUnitsPerPixel, new Vector2(0.5f, 4f / texture.height), byHeight: true);
+        art = ArtLayer.Add(transform, plain);
+        art.sprite = sprite;
+        var c = GetComponent<CircleCollider2D>();
+        art.transform.localPosition = new Vector3(c.offset.x, c.offset.y - c.radius, 0f);
+        art.transform.localScale = Vector3.one / Mathf.Max(0.0001f, transform.lossyScale.x);
+        plainColor = plain.color;
+        ArtLayer.Hide(plain);
+        foreach (var part in GetComponentsInChildren<SpriteRenderer>(true))
+            if (part != art && part != plain && !part.name.StartsWith("Art")) ArtLayer.Hide(part); // the +/- sign
+    }
+
+    // Faces the way it last moved, and darkens when the circle would (a laser hit).
+    void LateUpdate()
+    {
+        if (!art) return;
+        art.flipX = facing < 0f;
+        float Lum(Color c) => c.r * 0.3f + c.g * 0.59f + c.b * 0.11f;
+        float k = Mathf.Clamp01(Lum(plain.color) / Mathf.Max(0.001f, Lum(plainColor)));
+        art.color = new Color(k, k, k, plain.color.a);
     }
 
     void Update()
