@@ -29,6 +29,8 @@ public class LevelManager : MonoBehaviour
     [SerializeField] float resultDelay = 0.4f;
     [Tooltip("On a win with a background landmark: seconds to admire it lit up, after it has faded in, before the win popup.")]
     [SerializeField] float propHoldSeconds = 2.5f;
+    [Tooltip("Seconds the zap plays when the players touch, before the Lose scene loads.")]
+    [SerializeField] float collideDelay = 0.6f;
     [Tooltip("Game over when the gap between the two players is this small (world units).")]
     [SerializeField] float glueDistance = 0.1f;
     [SerializeField] string[] hints =
@@ -54,6 +56,8 @@ public class LevelManager : MonoBehaviour
 
     public bool IsComplete { get; private set; }
     public bool IsGameOver { get; private set; }
+    // The two players just touched (and lost): effects such as ZapFx listen for this.
+    public static event System.Action<PlayerController, PlayerController> PlayersCollided;
     public bool IsPaused => paused;
 
     int selected;
@@ -173,7 +177,8 @@ public class LevelManager : MonoBehaviour
 
         players[0].Freeze(middle - apart * (radii * 0.5f));
         players[1].Freeze(middle + apart * (radii * 0.5f));
-        Invoke(nameof(ShowResult), resultDelay);
+        PlayersCollided?.Invoke(players[0], players[1]);
+        Invoke(nameof(ShowResult), Mathf.Max(resultDelay, collideDelay));
     }
 
     // Lost to a hazard such as a laser: both players freeze where they are and the one hit goes dark.
