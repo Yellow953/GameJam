@@ -114,12 +114,17 @@ Shader "GameJam/Fx Waves"
                 float centre = exp(-y * y / (2.0 * 0.012 * 0.012)) + exp(-abs(y) / 0.05) * 0.3;
                 colour += _ColorA.rgb * centre * 0.35;
 
-                // Soft swells of light travelling along: a smooth bump every _PulseSpacing, peaking where
-                // frac((x - _Phase) / spacing) = 0.5, brightening the waves and glowing softly round the middle.
-                float bump = 0.5 - 0.5 * cos(TWO_PI * (x - _Phase) / _PulseSpacing);
-                bump = bump * bump * bump;
-                float bloom = exp(-y * y / (2.0 * 0.14 * 0.14)) * bump;
-                colour = colour * (0.55 + 1.2 * bump) + (_ColorA.rgb * 0.6 + 0.25) * bloom * 0.45 * Envelope(x);
+                // Light flowing along: two soft waves of brightness of different sizes moving at different
+                // speeds, so where they meet keeps changing - it shimmers along rather than sliding as a fixed
+                // blob - plus a slight flicker in place. Wide and faint across, with no edges to see. The
+                // first wave peaks where frac((x - _Phase) / spacing) = 0.5 (WireFx times its sparks on that).
+                float flowA = 0.5 - 0.5 * cos(TWO_PI * (x - _Phase) / _PulseSpacing);
+                float flowB = 0.5 - 0.5 * cos(TWO_PI * (x - _Phase * 1.6) / (_PulseSpacing * 0.62) + 1.3);
+                float flicker = 0.85 + 0.15 * sin(_WaveTime * 7.0 + x * 2.3);
+                float light = (flowA * 0.6 + flowB * 0.4) * flicker;
+                light *= light;
+                float glow = exp(-y * y / (2.0 * 0.2 * 0.2)) * light;
+                colour = colour * (0.6 + 0.9 * light) + (_ColorA.rgb * 0.5 + 0.2) * glow * 0.22 * Envelope(x);
 
                 // The lines stop at the end points (softened a touch, under the nodes); the nodes sit on top.
                 float inside = saturate((x + 0.03) / 0.06) * saturate((_Length - x + 0.03) / 0.06);

@@ -30,7 +30,7 @@ public class WireFx : MonoBehaviour
     const float PulseSpacing = 1.6f, Width = 0.75f; // units between swells; across
     const float Margin = 0.25f; // the strip runs this far past each end, for the glowing end nodes
     // Idle vs ridden: how fast the light drifts (units per second), how fast the lines bend, how bright.
-    const float IdleFlow = 0.5f, RiddenFlow = 4.5f, IdleBend = 0.35f, RiddenBend = 1.6f, IdleBrightness = 0.5f;
+    const float IdleFlow = 0.9f, RiddenFlow = 7.5f, IdleBend = 0.35f, RiddenBend = 1.6f, IdleBrightness = 0.5f;
 
     Wire wire;
     PlayerController[] players;
