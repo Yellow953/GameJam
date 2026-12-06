@@ -32,6 +32,7 @@ public class IntroScreen : MonoBehaviour
             if (kb.wKey.wasPressedThisFrame || kb.upArrowKey.wasPressedThisFrame) move = -1;
             if (kb.sKey.wasPressedThisFrame || kb.downArrowKey.wasPressedThisFrame) move = 1;
             confirm = kb.spaceKey.wasPressedThisFrame || kb.enterKey.wasPressedThisFrame;
+            if (kb.escapeKey.wasPressedThisFrame) selected = QuitOption; // Esc jumps to Quit; confirm to leave
         }
         if (pad != null)
         {

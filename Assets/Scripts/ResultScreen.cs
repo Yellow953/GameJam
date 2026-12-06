@@ -41,6 +41,7 @@ public class ResultScreen : MonoBehaviour
         if (help.Poll()) return;
 
         int choice = menu.Poll(options.Length);
+        if (choice < 0 && menu.Back) choice = options.Length - 1; // Esc / B: Main Menu, the last option
         if (choice < 0) return;
         Audio.UiClick();
         SceneManager.LoadScene(scenes[choice]);

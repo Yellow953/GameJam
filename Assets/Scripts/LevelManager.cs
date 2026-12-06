@@ -88,7 +88,8 @@ public class LevelManager : MonoBehaviour
         // Nothing else reacts while the help modal is up.
         if (help.Poll()) return;
 
-        if ((kb != null && kb.escapeKey.wasPressedThisFrame) || (pad != null && pad.startButton.wasPressedThisFrame))
+        bool back = paused && pad != null && pad.buttonEast.wasPressedThisFrame; // B / Circle also resumes
+        if ((kb != null && kb.escapeKey.wasPressedThisFrame) || (pad != null && pad.startButton.wasPressedThisFrame) || back)
         {
             Audio.UiPanel();
             if (paused) Resume();

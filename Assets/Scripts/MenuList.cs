@@ -16,18 +16,23 @@ public class MenuList
     }
 
     // Call once per frame. Returns the chosen option, or -1.
+    // Esc / B / Circle set Back, so a screen can offer a way out without picking an option.
+    public bool Back { get; private set; }
+
     public int Poll(int count)
     {
         var kb = Keyboard.current;
         var pad = Gamepad.current;
         int move = 0;
         bool confirm = false;
+        Back = false;
 
         if (kb != null)
         {
             if (kb.wKey.wasPressedThisFrame || kb.upArrowKey.wasPressedThisFrame) move = -1;
             if (kb.sKey.wasPressedThisFrame || kb.downArrowKey.wasPressedThisFrame) move = 1;
             confirm = kb.spaceKey.wasPressedThisFrame || kb.enterKey.wasPressedThisFrame;
+            Back = kb.escapeKey.wasPressedThisFrame;
         }
         if (pad != null)
         {
@@ -39,7 +44,8 @@ public class MenuList
             if (!stickHeld && Mathf.Abs(y) > 0.5f) move = y > 0f ? -1 : 1;
             stickHeld = Mathf.Abs(y) > 0.3f;
 
-            confirm |= pad.buttonSouth.wasPressedThisFrame;
+            confirm |= pad.buttonSouth.wasPressedThisFrame || pad.startButton.wasPressedThisFrame;
+            Back |= pad.buttonEast.wasPressedThisFrame;
         }
 
         selected = (selected + move + count) % count;

@@ -12,7 +12,8 @@ public class HelpModal : IDisposable
         "+   A / D move    W jump    Left Shift dash",
         "-   Left / Right move    Up jump (press again in the air to double jump)",
         "Plug in to win. Don't touch each other!",
-        "In a level:   R restart   Esc pause",
+        "In a level:   R restart   Esc / Start pause",
+        "Menus:   W / S, arrows, d-pad or stick to pick    Space / Enter / A to confirm    Esc / B to go back",
     };
 
     public bool IsOpen { get; private set; }
