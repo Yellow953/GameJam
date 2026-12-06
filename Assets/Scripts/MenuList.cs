@@ -7,7 +7,7 @@ public class MenuList
 {
     int selected, clicked = -1;
     bool stickHeld;
-    GUIStyle titleStyle, buttonStyle;
+    GUIStyle titleStyle, buttonStyle, panelStyle, subtitleStyle;
 
     public void Reset()
     {
@@ -55,21 +55,97 @@ public class MenuList
         return result;
     }
 
-    // Call from OnGUI.
-    public void Draw(string title, string[] options)
+    const float ButtonW = 340f, ButtonH = 56f, ButtonGap = 14f, HeaderH = 150f, PadBottom = 36f, PanelW = 460f;
+    float shown = -1f;
+    Texture2D panelTex, buttonTex, selectedTex;
+
+    // The panel behind the title and buttons, centred on the screen.
+    public Rect Panel(int count)
     {
-        titleStyle ??= new GUIStyle(GUI.skin.label) { fontSize = 56, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
-        buttonStyle ??= new GUIStyle(GUI.skin.button) { fontSize = 28, fontStyle = FontStyle.Bold };
+        float h = HeaderH + count * (ButtonH + ButtonGap) + PadBottom;
+        return new Rect(Screen.width * 0.5f - PanelW * 0.5f, Screen.height * 0.5f - h * 0.5f, PanelW, h);
+    }
 
-        GUI.Label(new Rect(0f, Screen.height * 0.22f, Screen.width, 90f), title, titleStyle);
+    // A rounded box with a border, to stretch as a 9-slice.
+    static Texture2D Rounded(Color fill, Color border, int radius, int borderWidth)
+    {
+        const int size = 64;
+        var tex = new Texture2D(size, size, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave };
+        for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                // Distance outside the rounded rectangle (negative inside).
+                float dx = Mathf.Abs(x + 0.5f - size * 0.5f) - (size * 0.5f - radius);
+                float dy = Mathf.Abs(y + 0.5f - size * 0.5f) - (size * 0.5f - radius);
+                float d = new Vector2(Mathf.Max(dx, 0f), Mathf.Max(dy, 0f)).magnitude + Mathf.Min(Mathf.Max(dx, dy), 0f) - radius;
+                float inside = Mathf.Clamp01(0.5f - d);
+                float rim = Mathf.Clamp01(d + borderWidth + 0.5f);
+                var c = Color.Lerp(fill, border, rim);
+                c.a *= inside;
+                tex.SetPixel(x, y, c);
+            }
+        tex.Apply();
+        return tex;
+    }
 
-        var color = GUI.backgroundColor;
+    // Call from OnGUI.
+    public void Draw(string title, string[] options, string subtitle = null)
+    {
+        panelTex ??= Rounded(new Color(0.13f, 0.07f, 0.2f, 0.9f), new Color(1f, 0.55f, 0.8f, 0.95f), 22, 3);
+        buttonTex ??= Rounded(new Color(0.3f, 0.18f, 0.45f, 0.95f), new Color(0.6f, 0.45f, 0.8f, 1f), 14, 2);
+        selectedTex ??= Rounded(new Color(0.95f, 0.35f, 0.6f, 1f), new Color(1f, 0.85f, 0.9f, 1f), 14, 3);
+        if (titleStyle == null)
+        {
+            titleStyle = new GUIStyle(GUI.skin.label) { fontSize = 60, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
+            buttonStyle = new GUIStyle(GUI.skin.button) { fontSize = 28, fontStyle = FontStyle.Bold };
+            foreach (var state in new[] { buttonStyle.normal, buttonStyle.hover, buttonStyle.active, buttonStyle.focused })
+                state.textColor = Color.white;
+            buttonStyle.border = new RectOffset(16, 16, 16, 16);
+        }
+
+        // Fade and slide in.
+        shown = shown < 0f ? Time.unscaledTime : shown;
+        float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((Time.unscaledTime - shown) / 0.45f));
+        var oldColor = GUI.color;
+        GUI.color = new Color(1f, 1f, 1f, t);
+        float slide = (1f - t) * 30f;
+
+        var panel = Panel(options.Length);
+        panel.y += slide;
+        // 9-sliced, so the rounded corners keep their shape at any size.
+        panelStyle ??= new GUIStyle { border = new RectOffset(26, 26, 26, 26) };
+        panelStyle.normal.background = panelTex;
+        GUI.color = new Color(1f, 0.4f, 0.75f, 0.2f * t);
+        panelStyle.Draw(new Rect(panel.x - 8f, panel.y - 8f, panel.width + 16f, panel.height + 16f), GUIContent.none, false, false, false, false);
+        GUI.color = new Color(1f, 1f, 1f, t);
+        panelStyle.Draw(panel, GUIContent.none, false, false, false, false);
+
+        // Title with a drop shadow.
+        var titleRect = new Rect(panel.x, panel.y + 26f, panel.width, 80f);
+        var oldContent = GUI.contentColor;
+        GUI.contentColor = new Color(0f, 0f, 0f, 0.6f);
+        GUI.Label(new Rect(titleRect.x + 3f, titleRect.y + 4f, titleRect.width, titleRect.height), title, titleStyle);
+        GUI.contentColor = new Color(1f, 0.93f, 0.6f);
+        GUI.Label(titleRect, title, titleStyle);
+        GUI.contentColor = oldContent;
+
+        // A thin divider under the title.
+        GUI.DrawTexture(new Rect(panel.x + 60f, panel.y + 112f, panel.width - 120f, 2f), Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0f, new Color(1f, 0.55f, 0.8f, 0.6f), 0f, 0f);
+
+        if (!string.IsNullOrEmpty(subtitle))
+        {
+            subtitleStyle ??= new GUIStyle(GUI.skin.label) { fontSize = 22, alignment = TextAnchor.MiddleCenter, normal = { textColor = new Color(1f, 0.85f, 0.95f) } };
+            GUI.Label(new Rect(panel.x, panel.y + 118f, panel.width, 30f), subtitle, subtitleStyle);
+        }
+
         for (int i = 0; i < options.Length; i++)
         {
-            GUI.backgroundColor = i == selected ? new Color(0.45f, 0.95f, 0.6f) : color;
-            var rect = new Rect(Screen.width * 0.5f - 170f, Screen.height * 0.45f + i * 70f, 340f, 56f);
-            if (GUI.Button(rect, i == selected ? $"> {options[i]} <" : options[i], buttonStyle)) clicked = i;
+            bool on = i == selected;
+            buttonStyle.normal.background = buttonStyle.hover.background = buttonStyle.active.background = buttonStyle.focused.background = on ? selectedTex : buttonTex;
+            var rect = new Rect(panel.center.x - ButtonW * 0.5f, panel.y + HeaderH + i * (ButtonH + ButtonGap), ButtonW, ButtonH);
+            if (on) rect = new Rect(rect.x - 6f, rect.y - 2f, rect.width + 12f, rect.height + 4f);
+            if (GUI.Button(rect, options[i], buttonStyle)) clicked = i;
         }
-        GUI.backgroundColor = color;
+        GUI.color = oldColor;
     }
 }

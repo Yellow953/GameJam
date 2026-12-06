@@ -151,6 +151,8 @@ MonoBehaviour:
   title: You win!
   offerNextLevel: 1
   menuScene: Intro
+  backgrounds:
+  - {fileID: 2800000, guid: b2ff095949e03234aac92a27cd734f46, type: 3}
 --- !u!4 &707194956
 Transform:
   m_ObjectHideFlags: 0

@@ -6,7 +6,7 @@ using UnityEngine.SceneManagement;
 // otherwise when every player stands in the goal zone together.
 // It's lost if the two players touch: they stick together and freeze. A hazard (a laser) loses it too.
 // R restarts.
-// Either way the Win or Lose scene follows.
+// A win pops up over the level (Next Level / Play Again / Main Menu); a loss loads the Lose scene.
 // Esc (or gamepad Start) pauses: time stops, so everything holds its place until Resume.
 // The "?" button (see HelpModal) shows the hints, with time stopped while they're up.
 // Also draws the pause menu, from the menu art (Resources/Menu, from pause menu.psd; see MenuArt).
@@ -19,12 +19,11 @@ public class LevelManager : MonoBehaviour
     [SerializeField] SpriteRenderer goalPlatform;
     [SerializeField] Color completeColor = new(0.45f, 0.95f, 0.6f);
     [SerializeField] string menuScene = "Intro";
-    [Tooltip("Level offered on the Win screen. Empty = last level.")]
+    [Tooltip("Level offered on the win popup. Empty = last level.")]
     [SerializeField] string nextScene = "";
     [SerializeField] string completeMessage = "Level complete!";
-    [SerializeField] string winScene = "Win";
     [SerializeField] string loseScene = "Lose";
-    [Tooltip("Seconds to see what happened before the Win or Lose scene loads.")]
+    [Tooltip("Seconds to see what happened before the win popup or Lose scene shows.")]
     [SerializeField] float resultDelay = 0.4f;
     [Tooltip("Game over when the gap between the two players is this small (world units).")]
     [SerializeField] float glueDistance = 0.1f;
@@ -45,8 +44,8 @@ public class LevelManager : MonoBehaviour
 
     // Players skip input while paused, and on the frame the game resumes, so the button that
     // picked "Resume" doesn't also jump or dash.
-    public static bool InputBlocked => paused || Time.frameCount <= resumeFrame;
-    static bool paused;
+    public static bool InputBlocked => paused || winShown || Time.frameCount <= resumeFrame;
+    static bool paused, winShown;
     static int resumeFrame = -1;
 
     public bool IsComplete { get; private set; }
@@ -55,6 +54,9 @@ public class LevelManager : MonoBehaviour
 
     int selected;
     bool stickHeld;
+    readonly MenuList winMenu = new();
+    readonly System.Collections.Generic.List<string> winLabels = new(), winScenes = new();
+    string[] winOptions;
     readonly HelpModal help = new();
     bool pausedBeforeHelp;
 
@@ -62,6 +64,7 @@ public class LevelManager : MonoBehaviour
     {
         // Pause state is static, so a fresh level always starts running.
         paused = false;
+        winShown = false;
         Time.timeScale = 1f;
         help.Toggled += OnHelpToggled;
     }
@@ -76,6 +79,7 @@ public class LevelManager : MonoBehaviour
     void OnDestroy()
     {
         paused = false;
+        winShown = false;
         Time.timeScale = 1f;
         help.Dispose();
     }
@@ -87,6 +91,12 @@ public class LevelManager : MonoBehaviour
 
         // Nothing else reacts while the help modal is up.
         if (help.Poll()) return;
+
+        if (winShown)
+        {
+            UpdateWinPopup();
+            return;
+        }
 
         bool back = paused && pad != null && pad.buttonEast.wasPressedThisFrame; // B / Circle also resumes
         if ((kb != null && kb.escapeKey.wasPressedThisFrame) || (pad != null && pad.startButton.wasPressedThisFrame) || back)
@@ -170,10 +180,36 @@ public class LevelManager : MonoBehaviour
 
     void ShowResult()
     {
-        ResultScreen.LevelScene = SceneManager.GetActiveScene().name;
-        ResultScreen.NextScene = nextScene;
-        ResultScreen.Message = completeMessage;
-        LoadScene(IsComplete ? winScene : loseScene);
+        if (!IsComplete)
+        {
+            ResultScreen.LevelScene = SceneManager.GetActiveScene().name;
+            ResultScreen.NextScene = nextScene;
+            ResultScreen.Message = completeMessage;
+            LoadScene(loseScene);
+            return;
+        }
+
+        // A win pops up over the level, which stays frozen behind it.
+        winLabels.Clear();
+        winScenes.Clear();
+        if (!string.IsNullOrEmpty(nextScene)) { winLabels.Add("Next Level"); winScenes.Add(nextScene); }
+        winLabels.Add("Play Again");
+        winScenes.Add(SceneManager.GetActiveScene().name);
+        winLabels.Add("Main Menu");
+        winScenes.Add(menuScene);
+        winOptions = winLabels.ToArray();
+        winMenu.Reset();
+        winShown = true;
+        Audio.Win(string.IsNullOrEmpty(nextScene));
+    }
+
+    void UpdateWinPopup()
+    {
+        int choice = winMenu.Poll(winOptions.Length);
+        if (choice < 0 && winMenu.Back) choice = winOptions.Length - 1; // Esc / B: Main Menu
+        if (choice < 0) return;
+        Audio.UiClick();
+        LoadScene(winScenes[choice]);
     }
 
     void Pause()
@@ -243,6 +279,12 @@ public class LevelManager : MonoBehaviour
 
     void OnGUI()
     {
+        if (winShown)
+        {
+            MenuArt.Dim(0.5f);
+            winMenu.Draw("You win!", winOptions, completeMessage);
+            return;
+        }
         if (paused && !help.IsOpen) DrawPauseMenu();
         help.Draw(hints);
         // The menu button, top left, opens the pause menu.

@@ -79,6 +79,15 @@ public class Audio : MonoBehaviour
     // The same, picking at random from a few variations.
     public static void PlayAny(float volume, params string[] clipNames) => Play(clipNames[Random.Range(0, clipNames.Length)], volume);
 
+    // The win jingle and cheer, over the level (the level music stops). The long cheer is for the last level.
+    public static void Win(bool lastLevel)
+    {
+        if (!instance) return;
+        instance.music.Stop();
+        Play("EndResult");
+        Play(lastLevel ? "SfxCheerWin" : "SfxCheerWin2");
+    }
+
     // Menu sounds, shared by every screen.
     public static void UiMove() => Play("UiHover", 0.6f);
     public static void UiClick() => Play("UiClick");
