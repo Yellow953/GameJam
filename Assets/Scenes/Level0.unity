@@ -1670,7 +1670,7 @@ MonoBehaviour:
   pickupRadius: 0.7
   plugRadius: 0.7
   unplugRadius: 1
-  syncWindow: 0.6
+  syncWindow: 1
   holdOffset: {x: 0.45, y: -0.05}
 --- !u!114 &852682585
 MonoBehaviour:
@@ -2694,7 +2694,7 @@ MonoBehaviour:
   pickupRadius: 0.7
   plugRadius: 0.7
   unplugRadius: 1
-  syncWindow: 0.6
+  syncWindow: 1
   holdOffset: {x: 0.45, y: -0.05}
 --- !u!4 &1300387853
 Transform:
@@ -4080,6 +4080,7 @@ MonoBehaviour:
   backgroundProp: 
   resultDelay: 0.4
   propHoldSeconds: 2.5
+  collideDelay: 0.6
   glueDistance: 0.1
   hints:
   - +   A / D move    W jump    Left Shift dash

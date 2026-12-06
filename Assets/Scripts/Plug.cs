@@ -17,7 +17,7 @@ public class Plug : MonoBehaviour, IHasArt
     [Tooltip("Unplugs once the owner is this far from the socket. Bigger than Plug Radius so it doesn't flicker at the edge.")]
     [SerializeField] float unplugRadius = 1.0f;
     [Tooltip("Seconds a plug stays in before popping out, unless the other plugs are in by then too. The window for plugging in together.")]
-    [SerializeField] float syncWindow = 0.6f;
+    [SerializeField] float syncWindow = 1f;
     [Tooltip("Where the owner holds the plug: x is forward (toward where they face), y is up.")]
     [SerializeField] Vector2 holdOffset = new(0.45f, -0.05f);
 
