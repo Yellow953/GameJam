@@ -2,25 +2,25 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
-// Welcome screen: Tutorial, Start (levels) and Quit.
-// Click a button, or pick with W/S, arrows, d-pad or left stick and confirm with Space / Enter / Cross.
-// Placeholder OnGUI until there's real UI.
+// Title screen from the menu art (Resources/Menu, from menu.psd): Start (the tutorial, which leads into
+// Level 1) and Quit. Click or hover a button, or pick with W/S, arrows, d-pad or left stick and confirm
+// with Space / Enter / Cross. Drawn with OnGUI (see MenuArt).
 public class IntroScreen : MonoBehaviour
 {
-    [SerializeField] string title = "Untitled Jam Game";
-    [Tooltip("Scene loaded by Tutorial (Level 0).")]
-    [SerializeField] string tutorialScene = "Level0";
-    [Tooltip("Scene loaded by Start. It must also be in the Build Settings scene list.")]
-    [SerializeField] string firstLevelScene = "Level1";
+    [Tooltip("Scene loaded by Start (the tutorial, Level 0, which leads into Level 1). It must also be in the Build Settings scene list.")]
+    [SerializeField] string startScene = "Level0";
 
-    static readonly string[] Options = { "Tutorial", "Start", "Quit" };
+    const int StartOption = 0, QuitOption = 1, OptionCount = 2;
+    // The layout of menu.psd, in its 1920 x 1080 canvas pixels.
+    static readonly Vector2 CanvasSize = new(1920f, 1080f);
+    static readonly Rect TitleGlow = new(316, 129, 1279, 264), Title = new(385, 208, 1146, 99);
+    static readonly Rect[] Buttons = { new(608, 484, 705, 199), new(714, 758, 520, 147) };
+    static readonly Rect[] Labels = { new(679, 523, 558, 115), new(825, 785, 295, 104) };
+    static readonly string[] ButtonArt = { "MenuStartButton", "MenuQuitButton" }, LabelArt = { "MenuStartLabel", "MenuQuitLabel" };
 
     int selected;
     bool stickHeld;
-    GUIStyle titleStyle, buttonStyle;
     readonly HelpModal help = new();
-
-    bool HasLevels => Application.CanStreamedLevelBeLoaded(firstLevelScene);
 
     void OnDestroy() => help.Dispose();
 
@@ -52,17 +52,13 @@ public class IntroScreen : MonoBehaviour
             confirm |= pad.buttonSouth.wasPressedThisFrame || pad.startButton.wasPressedThisFrame;
         }
 
-        selected = (selected + move + Options.Length) % Options.Length;
+        selected = (selected + move + OptionCount) % OptionCount;
         if (confirm) Choose(selected);
     }
 
     void Choose(int option)
     {
-        if (option == 0) SceneManager.LoadScene(tutorialScene);
-        else if (option == 1)
-        {
-            if (HasLevels) SceneManager.LoadScene(firstLevelScene);
-        }
+        if (option == StartOption) SceneManager.LoadScene(startScene);
         else Quit();
     }
 
@@ -83,20 +79,20 @@ public class IntroScreen : MonoBehaviour
             return;
         }
 
-        titleStyle ??= new GUIStyle(GUI.skin.label) { fontSize = 64, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
-        buttonStyle ??= new GUIStyle(GUI.skin.button) { fontSize = 28, fontStyle = FontStyle.Bold };
-
-        GUI.Label(new Rect(0f, Screen.height * 0.18f, Screen.width, 90f), title, titleStyle);
-
-        var color = GUI.backgroundColor;
-        for (int i = 0; i < Options.Length; i++)
+        MenuArt.Cover("MenuBackground");
+        var canvas = MenuArt.Canvas.Fit(CanvasSize);
+        MenuArt.Draw("MenuTitleGlow", canvas.Place(TitleGlow));
+        MenuArt.Draw("MenuTitle", canvas.Place(Title));
+        for (int i = 0; i < OptionCount; i++)
         {
-            var text = i == 1 && !HasLevels ? "Start (coming soon)" : Options[i];
-            GUI.backgroundColor = i == selected ? new Color(0.45f, 0.95f, 0.6f) : color;
-            var rect = new Rect(Screen.width * 0.5f - 170f, Screen.height * 0.48f + i * 70f, 340f, 56f);
-            if (GUI.Button(rect, i == selected ? $"> {text} <" : text, buttonStyle)) Choose(i);
+            var area = canvas.Place(Buttons[i]);
+            if (Event.current.type == EventType.MouseMove && area.Contains(Event.current.mousePosition)) selected = i;
+            // The selected button a little bigger, the other a little darker.
+            float grow = i == selected ? 1.06f : 1f, brightness = i == selected ? 1f : 0.75f;
+            MenuArt.Draw(ButtonArt[i], canvas.Place(Buttons[i], grow), brightness);
+            MenuArt.Draw(LabelArt[i], canvas.Place(Labels[i], grow), brightness);
+            if (GUI.Button(area, GUIContent.none, GUIStyle.none)) Choose(i);
         }
-        GUI.backgroundColor = color;
         help.Draw(HelpModal.Controls);
     }
 }

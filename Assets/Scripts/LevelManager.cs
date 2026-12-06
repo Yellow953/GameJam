@@ -9,7 +9,7 @@ using UnityEngine.SceneManagement;
 // Either way the Win or Lose scene follows.
 // Esc (or gamepad Start) pauses: time stops, so everything holds its place until Resume.
 // The "?" button (see HelpModal) shows the hints, with time stopped while they're up.
-// Also draws the pause menu (placeholder OnGUI until there's real UI).
+// Also draws the pause menu, from the menu art (Resources/Menu, from pause menu.psd; see MenuArt).
 public class LevelManager : MonoBehaviour
 {
     [SerializeField] PlayerController[] players;
@@ -36,7 +36,12 @@ public class LevelManager : MonoBehaviour
         "Get both of you onto the middle platform.   R restart   Esc pause",
     };
 
-    static readonly string[] PauseOptions = { "Resume", "Restart", "Main Menu" };
+    static readonly string[] PauseOptions = { "Resume", "Main Menu", "Quit" }; // R still restarts
+    // The layout of pause menu.psd, in its 1000 x 1000 canvas pixels.
+    static readonly Vector2 PauseCanvasSize = new(1000f, 1000f);
+    static readonly Rect PauseFill = new(77, 97, 847, 734), PauseFrame = new(26, 41, 949, 828), PauseTitle = new(315, 410, 371, 62);
+    static readonly Rect[] PauseOptionRects = { new(406, 539, 190, 35), new(378, 631, 245, 35), new(445, 727, 112, 38) };
+    static readonly string[] PauseOptionArt = { "PauseResume", "PauseMainMenu", "PauseQuit" };
 
     // Players skip input while paused, and on the frame the game resumes, so the button that
     // picked "Resume" doesn't also jump or dash.
@@ -211,8 +216,17 @@ public class LevelManager : MonoBehaviour
     void Choose(int option)
     {
         if (option == 0) Resume();
-        else if (option == 1) Restart();
-        else LoadScene(menuScene);
+        else if (option == 1) LoadScene(menuScene);
+        else Quit();
+    }
+
+    static void Quit()
+    {
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;
+#else
+        Application.Quit();
+#endif
     }
 
     void OnGUI()
@@ -232,20 +246,22 @@ public class LevelManager : MonoBehaviour
         else if (!pausedBeforeHelp) Resume();
     }
 
+    // The warning-sign triangle, most of the screen's height, over the dimmed game. The selected option is
+    // drawn bigger, the others a little faded.
     void DrawPauseMenu()
     {
-        const float width = 360f, padding = 28f, titleHeight = 48f, buttonHeight = 52f, spacing = 12f;
-        float height = padding * 2f + titleHeight + PauseOptions.Length * (buttonHeight + spacing);
-        var card = new Rect((Screen.width - width) * 0.5f, (Screen.height - height) * 0.5f, width, height);
-
-        UiKit.Card(card);
-        UiKit.Title(new Rect(card.x, card.y + padding, width, titleHeight), "Paused");
-
-        float y = card.y + padding + titleHeight + spacing;
+        MenuArt.Dim(0.55f);
+        float side = Screen.height * 0.9f;
+        var canvas = MenuArt.Canvas.Fit(PauseCanvasSize, new Rect((Screen.width - side) * 0.5f, (Screen.height - side) * 0.5f, side, side));
+        MenuArt.Draw("PauseFill", canvas.Place(PauseFill));
+        MenuArt.Draw("PauseFrame", canvas.Place(PauseFrame));
+        MenuArt.Draw("PauseTitle", canvas.Place(PauseTitle));
         for (int i = 0; i < PauseOptions.Length; i++)
         {
-            var rect = new Rect(card.x + padding, y + i * (buttonHeight + spacing), width - padding * 2f, buttonHeight);
-            if (UiKit.Button(rect, PauseOptions[i], i == selected)) Choose(i);
+            var area = canvas.Place(PauseOptionRects[i], 1.5f); // easier to click than the text alone
+            if (Event.current.type == EventType.MouseMove && area.Contains(Event.current.mousePosition)) selected = i;
+            MenuArt.Draw(PauseOptionArt[i], canvas.Place(PauseOptionRects[i], i == selected ? 1.25f : 1f), 1f, i == selected ? 1f : 0.6f);
+            if (GUI.Button(area, GUIContent.none, GUIStyle.none)) Choose(i);
         }
     }
 }
