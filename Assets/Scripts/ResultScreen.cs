@@ -11,19 +11,18 @@ public class ResultScreen : MonoBehaviour
 {
     public static string LevelScene;
 
-    // What the villain can say. Add, remove or reword freely; keep each to about two short lines.
+    // What the villain can say. Add, remove or reword freely; long lines wrap and shrink to fit the bubble.
     static readonly string[] Taunts =
     {
-        "you just got\nfrench fried",
-        "that was\nshocking",
-        "well, that\nwent badly",
-        "you two are\nsparking joy",
-        "try not to\ntouch next time",
-        "zap! nobody\nsaw that coming",
-        "i'm not\nlaughing. much.",
-        "stay\ncharged, kids",
-        "that's what\nyou get",
-        "you're toast.\nextra crispy",
+        "Tak l disjoncteur...",
+        "N2ata3it n2ata3it",
+        "Nshaweyto!!",
+        "Nzalo dirouwa!!!",
+        "Ken lezem t7otto solar...",
+        "Tol3it ri7et shawe....",
+        "Shou, shaghalto l azan?",
+        "Ra7it kahrabit l dawle...",
+        "Sarit l se3a 6?",
     };
     static int lastTaunt = -1;
 
@@ -168,7 +167,7 @@ public class ResultScreen : MonoBehaviour
 
         if (t >= 1f)
         {
-            tauntStyle ??= new GUIStyle(GUI.skin.label) { fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter, wordWrap = true, normal = { textColor = Color.black } };
+            tauntStyle ??= new GUIStyle(GUI.skin.label) { font = TauntFont(), alignment = TextAnchor.MiddleCenter, wordWrap = true, normal = { textColor = Color.black } };
             var area = canvas.Place(BubbleText);
             // The biggest text that fits the bubble.
             int size = Mathf.RoundToInt(46f * canvas.scale);
@@ -181,6 +180,11 @@ public class ResultScreen : MonoBehaviour
         }
         GUI.color = old;
     }
+
+    // Comic Sans, like the art. A font file at Resources/Menu/TauntFont (e.g. the free Comic Neue) wins, so
+    // it also works on machines without Comic Sans; otherwise the first of these the computer has.
+    static Font TauntFont() =>
+        Resources.Load<Font>("Menu/TauntFont") ?? Font.CreateDynamicFontFromOSFont(new[] { "Comic Sans MS", "Comic Neue", "Chalkboard SE", "Marker Felt" }, 40);
 
     void DrawButtons(MenuArt.Canvas canvas)
     {
@@ -195,7 +199,7 @@ public class ResultScreen : MonoBehaviour
             bool on = i == selected;
             var rect = on ? Grow(area, 1.08f + Mathf.Sin(Time.unscaledTime * 6f) * 0.02f) : area;
             GUI.DrawTexture(rect, Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0f,
-                on ? new Color(0.95f, 0.35f, 0.6f, 0.95f) : new Color(0.1f, 0.06f, 0.16f, 0.7f), 0f, 0f);
+                (on ? new Color(0.95f, 0.2f, 0.5f, 1f) : new Color(0.1f, 0.06f, 0.16f, 0.88f)).linear, 0f, 0f); // .linear: the project is in linear colour space, which would wash these out
 
             buttonStyle.fontSize = Mathf.RoundToInt(50f * canvas.scale);
             buttonStyle.normal.textColor = new Color(0f, 0f, 0f, 0.6f);
