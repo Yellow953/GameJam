@@ -1,10 +1,13 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
+using UnityEngine.Video;
 
 // Title screen from the menu art (Resources/Menu, from menu.psd): Start (the tutorial, which leads into
 // Level 1) and Quit. Click or hover a button, or pick with W/S, arrows, d-pad or left stick and confirm
 // with Space / Enter / Cross. Drawn with OnGUI (see MenuArt).
+// The first time the game opens, the intro video (StreamingAssets/IntroVideo.mp4) plays before the menu.
+// Any key, click or button skips it. Coming back to the menu later doesn't replay it.
 public class IntroScreen : MonoBehaviour
 {
     [Tooltip("Scene loaded by Start (the tutorial, Level 0, which leads into Level 1). It must also be in the Build Settings scene list.")]
@@ -18,10 +21,69 @@ public class IntroScreen : MonoBehaviour
     static readonly Rect[] Labels = { new(679, 523, 558, 115), new(825, 785, 295, 104) };
     static readonly string[] ButtonArt = { "MenuStartButton", "MenuQuitButton" }, LabelArt = { "MenuStartLabel", "MenuQuitLabel" };
 
+    const string VideoFile = "IntroVideo.mp4";
+    static bool videoPlayed;
+
     int selected;
     bool stickHeld;
+    VideoPlayer video;
+    RenderTexture videoFrame;
+    float videoStarted;
+
+    void Start()
+    {
+        if (videoPlayed) return;
+        videoPlayed = true;
+        video = gameObject.AddComponent<VideoPlayer>();
+        video.playOnAwake = false;
+        video.source = VideoSource.Url;
+        video.url = System.IO.Path.Combine(Application.streamingAssetsPath, VideoFile);
+        video.audioOutputMode = VideoAudioOutputMode.Direct;
+        video.renderMode = VideoRenderMode.RenderTexture;
+        videoFrame = new RenderTexture(1920, 1080, 0);
+        video.targetTexture = videoFrame;
+        video.loopPointReached += _ => EndVideo();
+        video.errorReceived += (_, _) => EndVideo(); // a missing or unplayable video just goes to the menu
+        video.Play();
+        videoStarted = Time.unscaledTime;
+        Audio.HoldMusic(true);
+    }
+
+    void EndVideo()
+    {
+        if (!video) return;
+        video.Stop();
+        Destroy(video);
+        video = null;
+        if (videoFrame) videoFrame.Release();
+        Audio.HoldMusic(false);
+    }
+
+    void OnDestroy()
+    {
+        if (video) Audio.HoldMusic(false);
+    }
+
+    // Any key, click or pad button skips the video (after a moment, so the key that launched the game doesn't).
+    void UpdateVideo()
+    {
+        var kb = Keyboard.current;
+        var pad = Gamepad.current;
+        var mouse = Mouse.current;
+        bool skip = (kb != null && kb.anyKey.wasPressedThisFrame)
+            || (mouse != null && (mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame))
+            || (pad != null && (pad.buttonSouth.wasPressedThisFrame || pad.buttonEast.wasPressedThisFrame || pad.startButton.wasPressedThisFrame));
+        if (skip && Time.unscaledTime - videoStarted > 0.3f) EndVideo();
+    }
+
     void Update()
     {
+        if (video)
+        {
+            UpdateVideo();
+            return;
+        }
+
         var kb = Keyboard.current;
         var pad = Gamepad.current;
 
@@ -70,6 +132,12 @@ public class IntroScreen : MonoBehaviour
 
     void OnGUI()
     {
+        if (video)
+        {
+            GUI.DrawTexture(new Rect(0f, 0f, Screen.width, Screen.height), Texture2D.blackTexture, ScaleMode.StretchToFill);
+            if (video.isPlaying) GUI.DrawTexture(new Rect(0f, 0f, Screen.width, Screen.height), videoFrame, ScaleMode.ScaleToFit, false);
+            return;
+        }
         MenuArt.Cover("MenuBackground");
         var canvas = MenuArt.Canvas.Fit(CanvasSize);
         MenuArt.Draw("MenuTitleGlow", canvas.Place(TitleGlow));

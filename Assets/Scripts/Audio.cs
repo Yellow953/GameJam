@@ -15,6 +15,7 @@ public class Audio : MonoBehaviour
     static readonly Dictionary<string, AudioClip> clips = new();
 
     AudioSource music, sfx;
+    bool musicHeld;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void Create()
@@ -46,6 +47,15 @@ public class Audio : MonoBehaviour
         else if (name.StartsWith("Level")) PlayMusic("MusicLevel", true);
     }
 
+    // Holds the music (and picks it up again) while something else, such as the intro video, has the sound.
+    public static void HoldMusic(bool hold)
+    {
+        if (!instance) return;
+        instance.musicHeld = hold;
+        if (hold) instance.music.Pause();
+        else if (instance.music.clip) instance.music.Play(); // the menu track starts from its beginning
+    }
+
     // Starts a track unless it's already the one playing, so restarting a level doesn't restart its music.
     void PlayMusic(string clipName, bool loop)
     {
@@ -54,7 +64,7 @@ public class Audio : MonoBehaviour
         if (music.isPlaying && music.clip == clip && music.loop == loop) return;
         music.clip = clip;
         music.loop = loop;
-        music.Play();
+        if (!musicHeld) music.Play();
     }
 
     static AudioClip Load(string name)
