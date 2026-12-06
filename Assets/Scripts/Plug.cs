@@ -3,6 +3,8 @@ using UnityEngine;
 // A plug only its owner can pick up. The owner holds it against themselves (it has no collider, so it
 // never changes where they can go). Bring it to its socket to plug it in; walk away again and it
 // unplugs and comes along, so both players have to be at their sockets at the same time.
+// A plug that stays in alone pops back out after a moment: plugging in and waiting doesn't count, the
+// other player has to plug in within that moment. It can't go back in until its owner steps away.
 [RequireComponent(typeof(PlugCable))] // every plug gets a cable back to where it was collected
 public class Plug : MonoBehaviour, IHasArt
 {
@@ -14,6 +16,8 @@ public class Plug : MonoBehaviour, IHasArt
     [SerializeField] float plugRadius = 0.7f;
     [Tooltip("Unplugs once the owner is this far from the socket. Bigger than Plug Radius so it doesn't flicker at the edge.")]
     [SerializeField] float unplugRadius = 1.0f;
+    [Tooltip("Seconds a plug stays in before popping out, unless the other plugs are in by then too. The window for plugging in together.")]
+    [SerializeField] float syncWindow = 0.6f;
     [Tooltip("Where the owner holds the plug: x is forward (toward where they face), y is up.")]
     [SerializeField] Vector2 holdOffset = new(0.45f, -0.05f);
 
@@ -21,6 +25,8 @@ public class Plug : MonoBehaviour, IHasArt
     public bool IsPlugged { get; private set; }
 
     Color socketIdleColor;
+    float pluggedAt;
+    bool ejected, locked; // ejected: must step away before plugging in again. locked: the level is won
 
     void Awake() => ApplyArt();
 
@@ -101,16 +107,26 @@ public class Plug : MonoBehaviour, IHasArt
         if (!owner) return;
 
         Vector2 player = owner.transform.position;
+        if (locked) return;
+        if (ejected && Vector2.Distance(player, socket.position) > unplugRadius) ejected = false;
+
         if (IsPlugged)
         {
             if (Vector2.Distance(player, socket.position) > unplugRadius) Unplug();
+            else if (Time.time - pluggedAt > syncWindow)
+            {
+                // Nobody joined in time: out it pops, and the owner has to step away and try again.
+                Unplug();
+                ejected = true;
+                Audio.Play("SfxPlugPickup");
+            }
         }
         else if (!IsCarried)
         {
             IsCarried = Vector2.Distance(player, transform.position) <= pickupRadius;
             if (IsCarried) Audio.Play("SfxPlugPickup");
         }
-        else if (Vector2.Distance(player, socket.position) <= plugRadius) PlugIn();
+        else if (!ejected && Vector2.Distance(player, socket.position) <= plugRadius) PlugIn();
     }
 
     void LateUpdate()
@@ -123,10 +139,14 @@ public class Plug : MonoBehaviour, IHasArt
     {
         IsCarried = false;
         IsPlugged = true;
+        pluggedAt = Time.time;
         Audio.Play("SfxPlugIn");
         transform.position = socket.position;
         if (socketRenderer) socketRenderer.color = pluggedColor;
     }
+
+    // The level is won: every plug stays in.
+    public void Lock() => locked = true;
 
     void Unplug()
     {

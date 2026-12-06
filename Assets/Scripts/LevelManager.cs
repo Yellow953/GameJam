@@ -118,6 +118,7 @@ public class LevelManager : MonoBehaviour
         if (!ObjectiveMet()) return;
 
         IsComplete = true;
+        if (plugs != null) foreach (var plug in plugs) plug.Lock();
         if (goalPlatform) goalPlatform.color = completeColor;
         // A win is final: both players freeze where they are, so nobody can walk off and unplug.
         foreach (var player in players) player.Freeze(player.transform.position);

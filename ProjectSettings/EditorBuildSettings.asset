@@ -27,9 +27,6 @@ EditorBuildSettings:
     path: Assets/Scenes/Level5.unity
     guid: c0412bf1890e84f45bf29c5deba77eee
   - enabled: 1
-    path: Assets/Scenes/Win.unity
-    guid: 1048504c483d44d90bcb54b98fa4ffdc
-  - enabled: 1
     path: Assets/Scenes/Lose.unity
     guid: f719af77164254ef383fbda292a98bee
   m_configObjects:
