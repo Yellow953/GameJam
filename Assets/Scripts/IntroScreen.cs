@@ -36,15 +36,15 @@ public class IntroScreen : MonoBehaviour
         return new Rect(c.x + offset.x - size.x * 0.5f, c.y + offset.y - size.y * 0.5f, size.x, size.y);
     }
 
-    // Level picker (menu 2.psd): a row of numbered squares, Level 1 to 5, then Back below. The tutorial is
-    // Start. Scenes must be in the Build Settings list.
-    static readonly string[] LevelScenes = { "Level1", "Level2", "Level3", "Level4", "Level5" };
+    // Level picker (menu 2.psd): a row of numbered squares, 0 (the tutorial) to 5, then Back below. The 0
+    // square is drawn to match the PSD's (its font isn't installed). Scenes must be in the Build Settings list.
+    static readonly string[] LevelScenes = { "Level0", "Level1", "Level2", "Level3", "Level4", "Level5" };
     static readonly Rect[] LevelButtons = BuildLevelButtons();
-    const int BackOption = 5;
+    const int BackOption = 6;
     bool pickingLevel;
     int lastSquare;
 
-    // The squares where menu 2.psd has them (247 x 228, top at 385, from x 126 to 1856), evenly spaced;
+    // The squares as big as menu 2.psd has them (247 x 228, top at 385, across x 126 to 1856), evenly spaced;
     // Back is a Quit-style button under them.
     static Rect[] BuildLevelButtons()
     {
@@ -221,7 +221,7 @@ public class IntroScreen : MonoBehaviour
             if (pickingLevel)
             {
                 // The squares have their number drawn in; Back is a Quit-style button with its label.
-                MenuArt.Draw(i < BackOption ? "MenuLevelSquare" + (i + 1) : "MenuQuitButton", canvas.Place(buttons[i], grow), brightness);
+                MenuArt.Draw(i < BackOption ? "MenuLevelSquare" + i : "MenuQuitButton", canvas.Place(buttons[i], grow), brightness);
                 if (i == BackOption) DrawCentred("MenuBackLabel", canvas.Place(buttons[i], grow), brightness);
             }
             else
