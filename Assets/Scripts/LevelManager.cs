@@ -183,8 +183,6 @@ public class LevelManager : MonoBehaviour
         if (!IsComplete)
         {
             ResultScreen.LevelScene = SceneManager.GetActiveScene().name;
-            ResultScreen.NextScene = nextScene;
-            ResultScreen.Message = completeMessage;
             LoadScene(loseScene);
             return;
         }

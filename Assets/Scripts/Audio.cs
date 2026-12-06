@@ -5,7 +5,7 @@ using UnityEngine.SceneManagement;
 // All the game's sound. Clips live in Resources/Audio and are played by name: Audio.Play("SfxDash").
 // A hidden object that survives scene loads (made on its own at startup, nothing is set up in the scenes)
 // plays the music for whichever scene is showing: the title music on Intro, one level track across every
-// level (it keeps going through restarts and level changes), a jingle on Lose, and the cheer on Win.
+// level (it keeps going through restarts and level changes), and a jingle on Lose (Win sounds are played by Audio.Win).
 // AudioSources keep playing while the game is paused (Time.timeScale = 0).
 public class Audio : MonoBehaviour
 {
@@ -43,12 +43,6 @@ public class Audio : MonoBehaviour
         string name = scene.name;
         if (name == "Intro") PlayMusic("MusicMainMenu", true);
         else if (name == "Lose") PlayMusic("MusicLose", false);
-        else if (name == "Win")
-        {
-            music.Stop();
-            Play("EndResult");
-            Play(string.IsNullOrEmpty(ResultScreen.NextScene) ? "SfxCheerWin" : "SfxCheerWin2"); // the long one for the last level
-        }
         else if (name.StartsWith("Level")) PlayMusic("MusicLevel", true);
     }
 
