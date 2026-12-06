@@ -72,8 +72,18 @@ public class PlayerController : MonoBehaviour, IHasArt
     // Both pictures are the same 128 x 128 square (ready for sprite sheets), feet on the bottom row, about
     // twice their size on a 1080p screen. Lola is 117 px tall in hers: 1.15 units.
     const float CharacterUnitsPerPixel = 1.15f / 117f;
+    // The animated version, used when Resources/CharacterAnimators/<Lola|Billy> is there: an Animator with
+    // Idle and Walk states (clips in Assets/Animations/Characters, sprites cut from Resources/CharacterSheet),
+    // switched by the "Walking" bool. Each state's speed is set in the Animator window. With
+    // Resources/CharacterHover (the Character Hover shader) the drawing also floats smoothly while still.
     SpriteRenderer art, plain;
     Color plainColor;
+    Animator animator;
+    static readonly int WalkingId = Animator.StringToHash("Walking");
+    static readonly int HoverAmountId = Shader.PropertyToID("_HoverAmount"), HoverPhaseId = Shader.PropertyToID("_HoverPhase");
+    const float HoverEase = 3f; // per second: fades in over a third of a second when it stops
+    MaterialPropertyBlock hoverBlock;
+    float hover;
 
     public void ApplyArt()
     {
@@ -82,8 +92,19 @@ public class PlayerController : MonoBehaviour, IHasArt
         plain = GetComponent<SpriteRenderer>();
         if (!texture || !plain) return;
         var sprite = ArtSprites.Get(drawing, texture.height * CharacterUnitsPerPixel, new Vector2(0.5f, 0f), byHeight: true);
+        string character = ability == PlayerAbility.Dash ? "Lola" : "Billy";
+        var controller = Resources.Load<RuntimeAnimatorController>("CharacterAnimators/" + character);
+        var firstFrame = System.Array.Find(Resources.LoadAll<Sprite>("CharacterSheet"), s => s.name == character + " Idle 0");
+        if (controller && firstFrame) sprite = firstFrame;
         art = ArtLayer.Add(transform, plain);
         art.sprite = sprite;
+        var hoverMaterial = Resources.Load<Material>("CharacterHover");
+        if (hoverMaterial) art.sharedMaterial = hoverMaterial;
+        if (controller && firstFrame && Application.isPlaying)
+        {
+            if (!art.TryGetComponent(out animator)) animator = art.gameObject.AddComponent<Animator>();
+            animator.runtimeAnimatorController = controller;
+        }
         var c = GetComponent<CircleCollider2D>();
         art.transform.localPosition = new Vector3(c.offset.x, c.offset.y - c.radius, 0f);
         art.transform.localScale = Vector3.one / Mathf.Max(0.0001f, transform.lossyScale.x);
@@ -93,10 +114,19 @@ public class PlayerController : MonoBehaviour, IHasArt
             if (part != art && part != plain && !part.name.StartsWith("Art")) ArtLayer.Hide(part); // the +/- sign
     }
 
-    // Faces the way it last moved, and darkens when the circle would (a laser hit).
+    // Faces the way it last moved, walks while moving, and darkens when the circle would (a laser hit).
     void LateUpdate()
     {
         if (!art) return;
+        bool walking = moveInput != 0f || (!IsGrounded && Mathf.Abs(body.linearVelocity.x) > 0.5f);
+        if (animator) animator.SetBool(WalkingId, walking);
+        // Hover while standing still (on the ground or a wire), Billy half a wave after Lola.
+        hover = Mathf.MoveTowards(hover, walking || (!IsGrounded && !wire) ? 0f : 1f, HoverEase * Time.deltaTime);
+        hoverBlock ??= new MaterialPropertyBlock();
+        art.GetPropertyBlock(hoverBlock);
+        hoverBlock.SetFloat(HoverAmountId, hover);
+        hoverBlock.SetFloat(HoverPhaseId, ability == PlayerAbility.Dash ? 0f : 0.5f);
+        art.SetPropertyBlock(hoverBlock);
         art.flipX = facing < 0f;
         float Lum(Color c) => c.r * 0.3f + c.g * 0.59f + c.b * 0.11f;
         float k = Mathf.Clamp01(Lum(plain.color) / Mathf.Max(0.001f, Lum(plainColor)));
