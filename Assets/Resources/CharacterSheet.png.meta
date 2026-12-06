@@ -86,6 +86,90 @@ TextureImporter:
   - first:
       213: 2158176545613447023
     second: CharacterSheet_27
+  - first:
+      213: -6911305461188514721
+    second: Lola Idle 0
+  - first:
+      213: -8484218903231156696
+    second: Lola Idle 1
+  - first:
+      213: -544062556111806524
+    second: Lola Idle 2
+  - first:
+      213: 2433714409166475469
+    second: Lola Idle 3
+  - first:
+      213: 1840612488125425896
+    second: Lola Idle 4
+  - first:
+      213: 407301137200555137
+    second: Lola Idle 5
+  - first:
+      213: -1622320333595253260
+    second: Lola Idle 6
+  - first:
+      213: 1693770554194316930
+    second: Lola Walk 0
+  - first:
+      213: -482958474553939092
+    second: Lola Walk 1
+  - first:
+      213: -9062288298837826608
+    second: Lola Walk 2
+  - first:
+      213: -3284501374823494366
+    second: Lola Walk 3
+  - first:
+      213: 5376563231848579653
+    second: Lola Walk 4
+  - first:
+      213: 860357161279320292
+    second: Lola Walk 5
+  - first:
+      213: 2786939327568669318
+    second: Lola Walk 6
+  - first:
+      213: 77659764116187411
+    second: Billy Idle 0
+  - first:
+      213: 2134988865339499957
+    second: Billy Idle 1
+  - first:
+      213: 1078467680281222226
+    second: Billy Idle 2
+  - first:
+      213: 1292206889812258496
+    second: Billy Idle 3
+  - first:
+      213: -4637239577991846671
+    second: Billy Idle 4
+  - first:
+      213: -1393889923210637163
+    second: Billy Idle 5
+  - first:
+      213: 1677015976926897039
+    second: Billy Idle 6
+  - first:
+      213: -2720328915334889665
+    second: Billy Walk 0
+  - first:
+      213: 3994026480553834282
+    second: Billy Walk 1
+  - first:
+      213: -2278858442466389391
+    second: Billy Walk 2
+  - first:
+      213: 5881663936790043049
+    second: Billy Walk 3
+  - first:
+      213: 7105555850909002891
+    second: Billy Walk 4
+  - first:
+      213: -8523319559382802802
+    second: Billy Walk 5
+  - first:
+      213: 1874849513716151437
+    second: Billy Walk 6
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -129,16 +213,16 @@ TextureImporter:
   compressionQuality: 50
   spriteMode: 2
   spriteExtrude: 1
-  spriteMeshType: 1
+  spriteMeshType: 0
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
-  spritePixelsToUnits: 100
+  spritePixelsToUnits: 84.73044
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
   alphaIsTransparency: 1
   spriteTessellationDetail: -1
-  textureType: 0
+  textureType: 8
   textureShape: 1
   singleChannelComponent: 0
   flipbookRows: 1
@@ -194,617 +278,617 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: CharacterSheet_0
+      name: Lola Idle 0
       rect:
         serializedVersion: 2
-        x: 34
-        y: 390
-        width: 60
-        height: 101
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 0
+        y: 384
+        width: 128
+        height: 128
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 2b950b8347749cd10800000000000000
-      internalID: 2146325261911611826
+      spriteID: f5c24abfc4c1610a0800000000000000
+      internalID: -6911305461188514721
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: CharacterSheet_1
+      name: Lola Idle 1
       rect:
         serializedVersion: 2
-        x: 162
-        y: 395
-        width: 59
-        height: 99
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 128
+        y: 384
+        width: 128
+        height: 128
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 7db10e187f2c0f440800000000000000
-      internalID: 4967684757281315799
+      spriteID: 82ea04cdbdff14a80800000000000000
+      internalID: -8484218903231156696
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: CharacterSheet_2
+      name: Lola Idle 2
       rect:
         serializedVersion: 2
-        x: 290
-        y: 402
-        width: 60
-        height: 100
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 256
+        y: 384
+        width: 128
+        height: 128
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 1c648f674d7aadd30800000000000000
-      internalID: 4457059312207414977
+      spriteID: 4cf5d5fdcf91378f0800000000000000
+      internalID: -544062556111806524
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: CharacterSheet_3
+      name: Lola Idle 3
       rect:
         serializedVersion: 2
-        x: 418
-        y: 402
-        width: 60
-        height: 101
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 384
+        y: 384
+        width: 128
+        height: 128
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 7daecf33533d22560800000000000000
-      internalID: 7287619372497824471
+      spriteID: dc01e1b5c5a46c120800000000000000
+      internalID: 2433714409166475469
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: CharacterSheet_4
+      name: Lola Idle 4
       rect:
         serializedVersion: 2
-        x: 545
-        y: 395
-        width: 61
-        height: 102
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 512
+        y: 384
+        width: 128
+        height: 128
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 572342bfb9f995e30800000000000000
-      internalID: 4492797595560981109
+      spriteID: 8e82dd35e4b2b8910800000000000000
+      internalID: 1840612488125425896
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: CharacterSheet_5
+      name: Lola Idle 5
       rect:
         serializedVersion: 2
-        x: 674
-        y: 383
-        width: 59
-        height: 99
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 640
+        y: 384
+        width: 128
+        height: 128
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 456893277997ffb90800000000000000
-      internalID: -7205907187406109100
+      spriteID: 184a37fe93607a500800000000000000
+      internalID: 407301137200555137
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: CharacterSheet_6
+      name: Lola Idle 6
       rect:
         serializedVersion: 2
-        x: 802
-        y: 394
-        width: 60
-        height: 99
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 768
+        y: 384
+        width: 128
+        height: 128
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 231f842fd61502cf0800000000000000
-      internalID: -279133644238819022
+      spriteID: 4f56924804c5c79e0800000000000000
+      internalID: -1622320333595253260
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: CharacterSheet_7
+      name: Lola Walk 0
       rect:
         serializedVersion: 2
-        x: 35
-        y: 255
-        width: 57
-        height: 118
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 0
+        y: 256
+        width: 128
+        height: 128
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 7ab66e7379a85c510800000000000000
-      internalID: 1568812427291028391
+      spriteID: 28ec4c5585b718710800000000000000
+      internalID: 1693770554194316930
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: CharacterSheet_8
+      name: Lola Walk 1
       rect:
         serializedVersion: 2
-        x: 162
-        y: 255
-        width: 60
-        height: 117
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 128
+        y: 256
+        width: 128
+        height: 128
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 12db35de2954e0770800000000000000
-      internalID: 8578870837536603425
+      spriteID: c6ba2f283df2c49f0800000000000000
+      internalID: -482958474553939092
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: CharacterSheet_9
+      name: Lola Walk 2
       rect:
         serializedVersion: 2
-        x: 290
-        y: 255
-        width: 59
-        height: 117
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 256
+        y: 256
+        width: 128
+        height: 128
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 7dcd16a6d75e42a80800000000000000
-      internalID: -8492410670495441705
+      spriteID: 0d3a7976ec84c3280800000000000000
+      internalID: -9062288298837826608
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: CharacterSheet_10
+      name: Lola Walk 3
       rect:
         serializedVersion: 2
-        x: 418
-        y: 255
-        width: 60
-        height: 117
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 384
+        y: 256
+        width: 128
+        height: 128
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: cbfb063df20ed2830800000000000000
-      internalID: 4048138136090361788
+      spriteID: 22d0d51d66b1b62d0800000000000000
+      internalID: -3284501374823494366
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: CharacterSheet_11
+      name: Lola Walk 4
       rect:
         serializedVersion: 2
-        x: 546
-        y: 255
-        width: 60
-        height: 117
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 512
+        y: 256
+        width: 128
+        height: 128
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 233ff0d625f15efd0800000000000000
-      internalID: -2313408394707340494
+      spriteID: 542c2cae5c36d9a40800000000000000
+      internalID: 5376563231848579653
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: CharacterSheet_12
+      name: Lola Walk 5
       rect:
         serializedVersion: 2
-        x: 674
-        y: 255
-        width: 60
-        height: 117
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 640
+        y: 256
+        width: 128
+        height: 128
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: d353f4eccf6d204a0800000000000000
-      internalID: -6628499320254548675
+      spriteID: 4e07402a74a90fb00800000000000000
+      internalID: 860357161279320292
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: CharacterSheet_13
+      name: Lola Walk 6
       rect:
         serializedVersion: 2
-        x: 803
-        y: 255
-        width: 58
-        height: 118
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 768
+        y: 256
+        width: 128
+        height: 128
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: c28ebd7f8ee573380800000000000000
-      internalID: -8991613776338098132
+      spriteID: 68aeb467d823da620800000000000000
+      internalID: 2786939327568669318
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: CharacterSheet_14
+      name: Billy Idle 0
       rect:
         serializedVersion: 2
-        x: 33
-        y: 131
-        width: 61
-        height: 109
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 0
+        y: 128
+        width: 128
+        height: 128
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 3125b583abd613710800000000000000
-      internalID: 1671237583308018195
+      spriteID: 3196c7dd427e31100800000000000000
+      internalID: 77659764116187411
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: CharacterSheet_15
+      name: Billy Idle 1
       rect:
         serializedVersion: 2
-        x: 161
-        y: 136
-        width: 62
-        height: 109
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 128
+        y: 128
+        width: 128
+        height: 128
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: f6711369da9c5b030800000000000000
-      internalID: 3509933231991494511
+      spriteID: 5b5a9f5bf0101ad10800000000000000
+      internalID: 2134988865339499957
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: CharacterSheet_16
+      name: Billy Idle 2
       rect:
         serializedVersion: 2
-        x: 290
-        y: 141
-        width: 61
-        height: 110
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 256
+        y: 128
+        width: 128
+        height: 128
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 9e3d93392d5edabb0800000000000000
-      internalID: -4923026125070150679
+      spriteID: 25cd6e824ac77fe00800000000000000
+      internalID: 1078467680281222226
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: CharacterSheet_17
+      name: Billy Idle 3
       rect:
         serializedVersion: 2
-        x: 415
-        y: 141
-        width: 65
-        height: 108
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 384
+        y: 128
+        width: 128
+        height: 128
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 95a3b0666ca7c3e70800000000000000
-      internalID: 9096280339915684441
+      spriteID: 0ce6293e157dee110800000000000000
+      internalID: 1292206889812258496
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: CharacterSheet_18
+      name: Billy Idle 4
       rect:
         serializedVersion: 2
-        x: 545
-        y: 136
-        width: 62
-        height: 109
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 512
+        y: 128
+        width: 128
+        height: 128
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: ec642d7a796633cb0800000000000000
-      internalID: -4885448369225185586
+      spriteID: 1f4e9674c2735afb0800000000000000
+      internalID: -4637239577991846671
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: CharacterSheet_19
+      name: Billy Idle 5
       rect:
         serializedVersion: 2
-        x: 674
-        y: 127
-        width: 61
-        height: 110
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 640
+        y: 128
+        width: 128
+        height: 128
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: f3d1b07fc55559960800000000000000
-      internalID: 7608081003282373951
+      spriteID: 590980fff78e7ace0800000000000000
+      internalID: -1393889923210637163
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: CharacterSheet_20
+      name: Billy Idle 6
       rect:
         serializedVersion: 2
-        x: 801
-        y: 136
-        width: 62
-        height: 109
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 768
+        y: 128
+        width: 128
+        height: 128
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 9a0dd98e841d80430800000000000000
-      internalID: 3749476800856445097
+      spriteID: f83e1635525f54710800000000000000
+      internalID: 1677015976926897039
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: CharacterSheet_21
+      name: Billy Walk 0
       rect:
         serializedVersion: 2
-        x: 33
+        x: 0
         y: 0
-        width: 62
-        height: 112
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        width: 128
+        height: 128
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: b68801e582ee9ceb0800000000000000
-      internalID: -4698962879040157589
+      spriteID: f3f7d31b3437f3ad0800000000000000
+      internalID: -2720328915334889665
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: CharacterSheet_22
+      name: Billy Walk 1
       rect:
         serializedVersion: 2
-        x: 158
+        x: 128
         y: 0
-        width: 67
-        height: 112
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        width: 128
+        height: 128
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: ff2233b9af12d3e00800000000000000
-      internalID: 1026013650339701503
+      spriteID: a273aec3ce1ad6730800000000000000
+      internalID: 3994026480553834282
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: CharacterSheet_23
+      name: Billy Walk 2
       rect:
         serializedVersion: 2
-        x: 290
-        y: 4
-        width: 59
-        height: 110
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: f68bddb1325219970800000000000000
-      internalID: 8759823582933923951
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: CharacterSheet_24
-      rect:
-        serializedVersion: 2
-        x: 418
-        y: 4
-        width: 59
-        height: 110
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 7c177188ca01e1600800000000000000
-      internalID: 440808146732544455
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: CharacterSheet_25
-      rect:
-        serializedVersion: 2
-        x: 546
+        x: 256
         y: 0
-        width: 59
-        height: 111
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        width: 128
+        height: 128
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 6d43b8cc97b759920800000000000000
-      internalID: 2996436890137867478
+      spriteID: 172146b025edf50e0800000000000000
+      internalID: -2278858442466389391
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: CharacterSheet_26
+      name: Billy Walk 3
       rect:
         serializedVersion: 2
-        x: 674
+        x: 384
         y: 0
-        width: 59
-        height: 111
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        width: 128
+        height: 128
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 3675349c927d4c9e0800000000000000
-      internalID: -1601918992966789277
+      spriteID: 9a99898203edf9150800000000000000
+      internalID: 5881663936790043049
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: CharacterSheet_27
+      name: Billy Walk 4
       rect:
         serializedVersion: 2
-        x: 801
+        x: 512
         y: 0
-        width: 62
-        height: 112
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        width: 128
+        height: 128
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: f6f7edb322263fd10800000000000000
-      internalID: 2158176545613447023
+      spriteID: b8c212946610c9260800000000000000
+      internalID: 7105555850909002891
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Billy Walk 5
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 0
+        width: 128
+        height: 128
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e8e59dbe40617b980800000000000000
+      internalID: -8523319559382802802
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Billy Walk 6
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 0
+        width: 128
+        height: 128
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d847d5803bdc40a10800000000000000
+      internalID: 1874849513716151437
       vertices: []
       indices: 
       edges: []
@@ -823,6 +907,20 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
+      Billy Idle 0: 77659764116187411
+      Billy Idle 1: 2134988865339499957
+      Billy Idle 2: 1078467680281222226
+      Billy Idle 3: 1292206889812258496
+      Billy Idle 4: -4637239577991846671
+      Billy Idle 5: -1393889923210637163
+      Billy Idle 6: 1677015976926897039
+      Billy Walk 0: -2720328915334889665
+      Billy Walk 1: 3994026480553834282
+      Billy Walk 2: -2278858442466389391
+      Billy Walk 3: 5881663936790043049
+      Billy Walk 4: 7105555850909002891
+      Billy Walk 5: -8523319559382802802
+      Billy Walk 6: 1874849513716151437
       CharacterSheet_0: 2146325261911611826
       CharacterSheet_1: 4967684757281315799
       CharacterSheet_10: 4048138136090361788
@@ -851,6 +949,20 @@ TextureImporter:
       CharacterSheet_7: 1568812427291028391
       CharacterSheet_8: 8578870837536603425
       CharacterSheet_9: -8492410670495441705
+      Lola Idle 0: -6911305461188514721
+      Lola Idle 1: -8484218903231156696
+      Lola Idle 2: -544062556111806524
+      Lola Idle 3: 2433714409166475469
+      Lola Idle 4: 1840612488125425896
+      Lola Idle 5: 407301137200555137
+      Lola Idle 6: -1622320333595253260
+      Lola Walk 0: 1693770554194316930
+      Lola Walk 1: -482958474553939092
+      Lola Walk 2: -9062288298837826608
+      Lola Walk 3: -3284501374823494366
+      Lola Walk 4: 5376563231848579653
+      Lola Walk 5: 860357161279320292
+      Lola Walk 6: 2786939327568669318
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

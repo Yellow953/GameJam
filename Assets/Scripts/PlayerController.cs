@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -73,16 +72,13 @@ public class PlayerController : MonoBehaviour, IHasArt
     // Both pictures are the same 128 x 128 square (ready for sprite sheets), feet on the bottom row, about
     // twice their size on a 1080p screen. Lola is 117 px tall in hers: 1.15 units.
     const float CharacterUnitsPerPixel = 1.15f / 117f;
-    // The animated version, used when Resources/CharacterSheet is there: 128 x 128 frames, 7 to a row. Rows
-    // from the top: Lola idle, Lola walking, Billy idle, Billy walking (walking faces right). Same scale as
-    // the single pictures: Lola stands 97.4 px tall in her idle frames, 1.15 units.
-    const string SheetName = "CharacterSheet";
-    const int SheetFrame = 128, SheetFramesPerRow = 7;
-    const float SheetUnitsPerPixel = 1.15f / 97.44f, SheetFps = 10f;
-    static readonly Dictionary<int, Sprite[]> sheetRows = new();
+    // The animated version, used when Resources/CharacterAnimators/<Lola|Billy> is there: an Animator with
+    // Idle and Walk states (clips in Assets/Animations/Characters, sprites cut from Resources/CharacterSheet),
+    // switched by the "Walking" bool. Each state's speed is set in the Animator window.
     SpriteRenderer art, plain;
     Color plainColor;
-    Sprite[] idleFrames, walkFrames;
+    Animator animator;
+    static readonly int WalkingId = Animator.StringToHash("Walking");
 
     public void ApplyArt()
     {
@@ -91,13 +87,17 @@ public class PlayerController : MonoBehaviour, IHasArt
         plain = GetComponent<SpriteRenderer>();
         if (!texture || !plain) return;
         var sprite = ArtSprites.Get(drawing, texture.height * CharacterUnitsPerPixel, new Vector2(0.5f, 0f), byHeight: true);
-        int firstRow = ability == PlayerAbility.Dash ? 0 : 2;
-        idleFrames = SheetRow(firstRow);
-        walkFrames = SheetRow(firstRow + 1);
-        if (idleFrames != null && walkFrames != null) sprite = idleFrames[0];
-        else idleFrames = walkFrames = null;
+        string character = ability == PlayerAbility.Dash ? "Lola" : "Billy";
+        var controller = Resources.Load<RuntimeAnimatorController>("CharacterAnimators/" + character);
+        var firstFrame = System.Array.Find(Resources.LoadAll<Sprite>("CharacterSheet"), s => s.name == character + " Idle 0");
+        if (controller && firstFrame) sprite = firstFrame;
         art = ArtLayer.Add(transform, plain);
         art.sprite = sprite;
+        if (controller && firstFrame && Application.isPlaying)
+        {
+            if (!art.TryGetComponent(out animator)) animator = art.gameObject.AddComponent<Animator>();
+            animator.runtimeAnimatorController = controller;
+        }
         var c = GetComponent<CircleCollider2D>();
         art.transform.localPosition = new Vector3(c.offset.x, c.offset.y - c.radius, 0f);
         art.transform.localScale = Vector3.one / Mathf.Max(0.0001f, transform.lossyScale.x);
@@ -107,30 +107,11 @@ public class PlayerController : MonoBehaviour, IHasArt
             if (part != art && part != plain && !part.name.StartsWith("Art")) ArtLayer.Hide(part); // the +/- sign
     }
 
-    // One row of the sheet as sprites with their pivot at the bottom middle, or null without the sheet.
-    static Sprite[] SheetRow(int row)
-    {
-        if (sheetRows.TryGetValue(row, out var frames) && frames != null && frames[0]) return frames;
-        var sheet = Resources.Load<Texture2D>(SheetName);
-        if (!sheet || sheet.height < (row + 1) * SheetFrame) return null;
-        frames = new Sprite[SheetFramesPerRow];
-        float top = sheet.height - row * SheetFrame; // texture rows count from the bottom
-        for (int i = 0; i < frames.Length; i++)
-            frames[i] = Sprite.Create(sheet, new Rect(i * SheetFrame, top - SheetFrame, SheetFrame, SheetFrame),
-                new Vector2(0.5f, 0f), 1f / SheetUnitsPerPixel, 0, SpriteMeshType.FullRect);
-        return sheetRows[row] = frames;
-    }
-
     // Faces the way it last moved, walks while moving, and darkens when the circle would (a laser hit).
     void LateUpdate()
     {
         if (!art) return;
-        if (idleFrames != null)
-        {
-            bool walking = moveInput != 0f || (!IsGrounded && Mathf.Abs(body.linearVelocity.x) > 0.5f);
-            var frames = walking ? walkFrames : idleFrames;
-            art.sprite = frames[(int)(Time.time * SheetFps) % frames.Length];
-        }
+        if (animator) animator.SetBool(WalkingId, moveInput != 0f || (!IsGrounded && Mathf.Abs(body.linearVelocity.x) > 0.5f));
         art.flipX = facing < 0f;
         float Lum(Color c) => c.r * 0.3f + c.g * 0.59f + c.b * 0.11f;
         float k = Mathf.Clamp01(Lum(plain.color) / Mathf.Max(0.001f, Lum(plainColor)));
