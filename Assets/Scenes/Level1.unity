@@ -1574,7 +1574,7 @@ Transform:
   m_GameObject: {fileID: 577173171}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 10.3, y: 2.7, z: 0}
+  m_LocalPosition: {x: 10.3, y: 2.45, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -2899,9 +2899,11 @@ MonoBehaviour:
   menuScene: Intro
   nextScene: Level2
   completeMessage: Level 1 complete!
-  winScene: Win
   loseScene: Lose
+  backgroundProp: 
   resultDelay: 0.4
+  propHoldSeconds: 2.5
+  collideDelay: 0.6
   glueDistance: 0.1
   hints:
   - 'New: buttons. Stand on a button to open the box with your plug in it.'
@@ -3039,8 +3041,8 @@ Transform:
   m_GameObject: {fileID: 1163997314}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 3.9, y: 4.6, z: 0}
-  m_LocalScale: {x: 1, y: 0.4, z: 1}
+  m_LocalPosition: {x: 4.125, y: 4.6, z: 0}
+  m_LocalScale: {x: 1.45, y: 0.4, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 35703289}
@@ -3409,7 +3411,7 @@ Transform:
   m_GameObject: {fileID: 1236717416}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 9.25, y: 2.5, z: 0}
+  m_LocalPosition: {x: 9.25, y: 2.25, z: 0}
   m_LocalScale: {x: 4.5, y: 0.4, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -4110,6 +4112,7 @@ MonoBehaviour:
   pickupRadius: 0.7
   plugRadius: 0.7
   unplugRadius: 1
+  syncWindow: 1
   holdOffset: {x: 0.45, y: -0.05}
 --- !u!4 &1422846081
 Transform:
@@ -5420,6 +5423,7 @@ MonoBehaviour:
   pickupRadius: 0.7
   plugRadius: 0.7
   unplugRadius: 1
+  syncWindow: 1
   holdOffset: {x: 0.45, y: -0.05}
 --- !u!1 &1866231034
 GameObject:
