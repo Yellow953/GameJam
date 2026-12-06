@@ -5,7 +5,8 @@ using UnityEngine.SceneManagement;
 // Every wire drawn as glowing lines (cyan, purple, green) bending like vibrating strings, with soft swells
 // of light drifting along (Shaders/FxWaves), in place of the plain wire drawing. Idle it moves slowly and
 // dimly; while someone rides it, it bends faster and brighter and the light flows the rider's way, with
-// sparks coming off the rider and a little crackle each time a swell reaches the end of the wire. Adds itself to every wire as a level loads. Delete this
+// sparks coming off the rider and a little crackle each time a swell reaches the end of the wire. When a
+// player catches the wire or jumps off it, it flexes like a springy rope and wobbles back. Adds itself to every wire as a level loads. Delete this
 // file (or revert its commit) to remove it.
 public class WireFx : MonoBehaviour
 {
@@ -24,10 +25,15 @@ public class WireFx : MonoBehaviour
 
     static readonly int LengthId = Shader.PropertyToID("_Length"), WidthId = Shader.PropertyToID("_Width"), MarginId = Shader.PropertyToID("_Margin"),
         PhaseId = Shader.PropertyToID("_Phase"), WaveTimeId = Shader.PropertyToID("_WaveTime"),
-        SpacingId = Shader.PropertyToID("_PulseSpacing"), IntensityId = Shader.PropertyToID("_Intensity");
+        SpacingId = Shader.PropertyToID("_PulseSpacing"), IntensityId = Shader.PropertyToID("_Intensity"),
+        WaveHeightId = Shader.PropertyToID("_WaveHeight"), BounceId = Shader.PropertyToID("_Bounce"), BounceAtId = Shader.PropertyToID("_BounceAt");
     // The waves' colours, for the sparks.
     static readonly Color[] Tech = { new(0.45f, 0.9f, 1f), new(0.75f, 0.55f, 1f), new(0.5f, 1f, 0.7f) };
-    const float PulseSpacing = 1.6f, Width = 0.75f; // units between swells; across
+    const float PulseSpacing = 1.6f, WaveHeight = 0.375f; // units between swells; half the height the lines bend within
+    const float Width = 1.3f; // the strip, with room round the lines for the wire to flex
+    // The flex: how far at most (a hard catch or jump), how fast it wobbles, how quickly it settles.
+    const float MaxBounce = 0.3f, BounceHz = 3.5f, BounceDecay = 6f;
+    const float AcrossSign = -1f; // the strip's "across" against the wire's left-hand side (LineRenderer's own orientation)
     const float Margin = 0.25f; // the strip runs this far past each end, for the glowing end nodes
     // Idle vs ridden: how fast the light drifts (units per second), how fast the lines bend, how bright.
     const float IdleFlow = 0.9f, RiddenFlow = 7.5f, IdleBend = 0.35f, RiddenBend = 1.6f, IdleBrightness = 0.5f;
@@ -39,6 +45,9 @@ public class WireFx : MonoBehaviour
     ParticleSystem sparks;
     float strength, heading = 1f, lastAlong, carry, phase, waveTime;
     int pulsesAtStart, pulsesAtEnd;
+    PlayerController lastRider;
+    Vector2[] lastPositions, lastVelocities;
+    float bounceSize, bounceAt, bounceTime = 99f;
 
     void Start()
     {
@@ -62,6 +71,8 @@ public class WireFx : MonoBehaviour
         phase = Random.Range(0f, PulseSpacing);
         block = new MaterialPropertyBlock();
         sparks = Fx.Sparks(transform, line.sortingOrder + 2);
+        lastPositions = players.Select(p => (Vector2)p.transform.position).ToArray();
+        lastVelocities = new Vector2[players.Length];
     }
 
     void Update()
@@ -75,6 +86,7 @@ public class WireFx : MonoBehaviour
             lastAlong = along;
         }
         strength = Mathf.MoveTowards(strength, rider ? 1f : 0f, (rider ? 3f : 1.2f) * Time.deltaTime);
+        Bounce(rider);
 
         // Eased so it speeds up and settles back down smoothly.
         float activity = strength * strength * (3f - 2f * strength);
@@ -88,6 +100,9 @@ public class WireFx : MonoBehaviour
         block.SetFloat(SpacingId, PulseSpacing);
         block.SetFloat(WaveTimeId, waveTime);
         block.SetFloat(IntensityId, Mathf.Lerp(IdleBrightness, 1f, activity));
+        block.SetFloat(WaveHeightId, WaveHeight);
+        block.SetFloat(BounceAtId, bounceAt);
+        block.SetFloat(BounceId, AcrossSign * bounceSize * Mathf.Exp(-BounceDecay * bounceTime) * Mathf.Cos(2f * Mathf.PI * BounceHz * bounceTime));
         current.SetPropertyBlock(block);
         CrackleAtEnds();
 
@@ -99,6 +114,38 @@ public class WireFx : MonoBehaviour
                 Spark(0.4f), Random.Range(0.05f, 0.12f), Random.Range(0.15f, 0.35f));
         }
     }
+
+    // A catch flexes the wire the way the player was moving into it; jumping off kicks it the other way.
+    // Only the part of their movement across the wire counts, and harder hits flex it further.
+    void Bounce(PlayerController rider)
+    {
+        Vector2 side = new(-wire.Direction.y, wire.Direction.x);
+        if (rider != lastRider)
+        {
+            if (lastRider) Kick(Along(lastRider), -Vector2.Dot(lastRider.GetComponent<Rigidbody2D>().linearVelocity, side));
+            if (rider) Kick(Along(rider), Vector2.Dot(lastVelocities[System.Array.IndexOf(players, rider)], side));
+            lastRider = rider;
+        }
+        // Everyone's movement over the last frame, so a catch knows how they arrived.
+        for (int i = 0; i < players.Length; i++)
+        {
+            if (!players[i]) continue;
+            Vector2 position = players[i].transform.position;
+            if (Time.deltaTime > 0f) lastVelocities[i] = (position - lastPositions[i]) / Time.deltaTime;
+            lastPositions[i] = position;
+        }
+        bounceTime += Time.deltaTime;
+    }
+
+    void Kick(float along, float speedAcross)
+    {
+        bounceAt = along;
+        bounceSize = Mathf.Sign(speedAcross) * MaxBounce * Mathf.Clamp(Mathf.Abs(speedAcross) / 10f, 0.35f, 1f);
+        bounceTime = 0f;
+    }
+
+    float Along(PlayerController player) =>
+        Mathf.Clamp(Vector2.Dot((Vector2)player.transform.position - (Vector2)transform.position, wire.Direction), 0f, wire.Length);
 
     static Color Spark(float white) => Color.Lerp(Tech[Random.Range(0, Tech.Length)], Color.white, white);
 
