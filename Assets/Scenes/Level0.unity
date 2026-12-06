@@ -4079,12 +4079,13 @@ MonoBehaviour:
   loseScene: Lose
   backgroundProp: 
   resultDelay: 0.4
-  propHoldSeconds: 2.5
+  winPopupDelay: 1.5
   collideDelay: 0.6
   glueDistance: 0.1
   hints:
-  - 'Each of you has a plug and a socket. Grab your plug from behind the other player, then plug it into your socket.'
-  - 'Don''t touch each other! Plug in both to win.'
+  - Each of you has a plug and a socket. Grab your plug from behind the other player,
+    then plug it into your socket.
+  - Don't touch each other! Plug in both to win.
 --- !u!4 &2110513236
 Transform:
   m_ObjectHideFlags: 0
