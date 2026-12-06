@@ -41,6 +41,8 @@ public class HelpModal : IDisposable
         return true;
     }
 
+    public void Open() { if (!IsOpen) Set(true); }
+
     void Set(bool open)
     {
         IsOpen = open;
@@ -96,6 +98,24 @@ public class HelpModal : IDisposable
         if (GUI.Button(rect, GUIContent.none, GUIStyle.none)) Set(true);
     }
 
+    // The menu button in the top left corner: same badge as the "?", with three bars. True when clicked.
+    public bool DrawMenuButton()
+    {
+        if (!badge) badge = MakeBadge(128);
+
+        float size = Mathf.Max(36f, Screen.height * 0.045f);
+        var rect = new Rect(16f, 16f, size, size);
+        GUI.DrawTexture(rect, badge);
+
+        var previous = GUI.color;
+        GUI.color = new Color(1f, 1f, 1f, 0.9f);
+        float barWidth = size * 0.42f, barHeight = Mathf.Max(2f, size * 0.07f), gap = size * 0.14f;
+        for (int i = -1; i <= 1; i++)
+            GUI.DrawTexture(new Rect(rect.center.x - barWidth * 0.5f, rect.center.y - barHeight * 0.5f + i * gap, barWidth, barHeight), Texture2D.whiteTexture);
+        GUI.color = previous;
+        return GUI.Button(rect, GUIContent.none, GUIStyle.none);
+    }
+
     // A soft dark disc with a thin light rim.
     static Texture2D MakeBadge(int size)
     {
@@ -117,12 +137,12 @@ public class HelpModal : IDisposable
 
     static void Label(Rect rect, string text, GUIStyle style)
     {
-        var color = style.normal.textColor;
-        style.normal.textColor = new Color(0f, 0f, 0f, 0.5f);
+        // Same color in every state, so the text doesn't change when the mouse is over it.
+        void Tint(Color c) => style.normal.textColor = style.hover.textColor = style.active.textColor = style.focused.textColor = c;
+        Tint(new Color(0f, 0f, 0f, 0.5f));
         GUI.Label(new Rect(rect.x + 2f, rect.y + 2f, rect.width, rect.height), text, style);
-        style.normal.textColor = Color.white;
+        Tint(Color.white);
         GUI.Label(rect, text, style);
-        style.normal.textColor = color;
     }
 
     public void Dispose()

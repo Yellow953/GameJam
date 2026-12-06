@@ -25,7 +25,7 @@ public class LevelManager : MonoBehaviour
     [SerializeField] string winScene = "Win";
     [SerializeField] string loseScene = "Lose";
     [Tooltip("Seconds to see what happened before the Win or Lose scene loads.")]
-    [SerializeField] float resultDelay = 1.2f;
+    [SerializeField] float resultDelay = 0.4f;
     [Tooltip("Game over when the gap between the two players is this small (world units).")]
     [SerializeField] float glueDistance = 0.1f;
     [SerializeField] string[] hints =
@@ -65,6 +65,9 @@ public class LevelManager : MonoBehaviour
         Time.timeScale = 1f;
         help.Toggled += OnHelpToggled;
     }
+
+    // Every level opens on the guide, with the game paused until it's closed.
+    void Start() => help.Open();
 
     void OnDestroy()
     {
@@ -233,6 +236,8 @@ public class LevelManager : MonoBehaviour
     {
         if (paused && !help.IsOpen) DrawPauseMenu();
         help.Draw(hints);
+        // The menu button, top left, opens the pause menu.
+        if (!paused && !help.IsOpen && help.DrawMenuButton()) Pause();
     }
 
     // Time stops while the modal is up. Closing goes back to the game, or the pause menu.

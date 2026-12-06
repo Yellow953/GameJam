@@ -20,14 +20,8 @@ public class IntroScreen : MonoBehaviour
 
     int selected;
     bool stickHeld;
-    readonly HelpModal help = new();
-
-    void OnDestroy() => help.Dispose();
-
     void Update()
     {
-        if (help.Poll()) return;
-
         var kb = Keyboard.current;
         var pad = Gamepad.current;
 
@@ -73,12 +67,6 @@ public class IntroScreen : MonoBehaviour
 
     void OnGUI()
     {
-        if (help.IsOpen)
-        {
-            help.Draw(HelpModal.Controls);
-            return;
-        }
-
         MenuArt.Cover("MenuBackground");
         var canvas = MenuArt.Canvas.Fit(CanvasSize);
         MenuArt.Draw("MenuTitleGlow", canvas.Place(TitleGlow));
@@ -93,6 +81,5 @@ public class IntroScreen : MonoBehaviour
             MenuArt.Draw(LabelArt[i], canvas.Place(Labels[i], grow), brightness);
             if (GUI.Button(area, GUIContent.none, GUIStyle.none)) Choose(i);
         }
-        help.Draw(HelpModal.Controls);
     }
 }

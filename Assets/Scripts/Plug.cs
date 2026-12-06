@@ -35,7 +35,7 @@ public class Plug : MonoBehaviour, IHasArt
     bool IsPositive => owner && owner.Ability == PlayerAbility.Dash;
 
     // The body colour of the plug drawings.
-    Color DrawnColor => IsPositive ? new Color32(243, 165, 0, 255) : new Color32(83, 45, 115, 255);
+    Color DrawnColor => IsPositive ? new Color32(83, 45, 115, 255) : new Color32(243, 165, 0, 255);
 
     // Replaces the plug's plain shapes with its drawing, flipped so the prongs point down.
     void UsePlugArt()
