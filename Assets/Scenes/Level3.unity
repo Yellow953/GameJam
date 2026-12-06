@@ -9004,9 +9004,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Fan
   direction: {x: 1, y: 0}
-  reach: 8
-  width: 2
-  speed: 3
+  reach: 21.533333
+  width: 2.6
+  speed: 12
   lift: 70
   streaks:
   - {fileID: 1526682616}

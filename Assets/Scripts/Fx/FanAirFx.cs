@@ -85,7 +85,8 @@ public class FanAirFx : MonoBehaviour
         strength = Mathf.MoveTowards(strength, on ? 1f : 0f, (on ? 4f : 3f) * Time.deltaTime);
         float reach = fan.AirReach, width = fan.AirWidth;
         if (on)
-            for (int n = Fx.Count(ref carry, StreaksPerSecondPerUnit * width); n > 0; n--)
+            // More for a long fan so its air stays as busy all the way along.
+            for (int n = Fx.Count(ref carry, StreaksPerSecondPerUnit * width * Mathf.Max(1f, reach / 8f)); n > 0; n--)
                 Spawn(width);
 
         Vector2 dir = fan.AirDirection, side = new(-dir.y, dir.x);
@@ -103,10 +104,11 @@ public class FanAirFx : MonoBehaviour
             float head = Mathf.Min(s.along, reach);
             s.renderer.transform.SetPositionAndRotation((Vector2)transform.position + dir * head + side * (s.across + drift), turn);
             s.renderer.transform.localScale = new Vector3(s.thickness / soft.bounds.size.x, Mathf.Min(s.length, head - StartAlong + 0.01f), 1f);
-            // In past the blades, out over the last third of the air.
+            // In past the blades, out over the last stretch of the air (at most 2.5 units, so a long
+            // stream stays visible nearly all the way and shows how far it reaches).
             float fadeIn = Mathf.Clamp01((s.along - StartAlong) / 0.8f);
-            float fadeOut = Mathf.Clamp01((reach - (s.along - s.length * 0.5f)) / (reach * 0.35f));
-            s.renderer.color = new Color(colour.r, colour.g, colour.b, colour.a * 1.6f * fadeIn * fadeOut * strength);
+            float fadeOut = Mathf.Clamp01((reach - (s.along - s.length * 0.5f)) / Mathf.Min(reach * 0.35f, 2.5f));
+            s.renderer.color = new Color(colour.r, colour.g, colour.b, Mathf.Min(1f, colour.a * 2.3f) * fadeIn * fadeOut * strength);
         }
     }
 
@@ -126,8 +128,8 @@ public class FanAirFx : MonoBehaviour
         s.along = StartAlong;
         s.across = Random.Range(-0.42f, 0.42f) * width;
         s.speed = fan.AirSpeed * Random.Range(0.85f, 1.25f);
-        s.length = Random.Range(0.45f, 0.95f);
-        s.thickness = Random.Range(0.05f, 0.08f);
+        s.length = Random.Range(0.45f, 0.95f) * Mathf.Max(1f, fan.AirSpeed / 7f); // a faster fan, longer streaks
+        s.thickness = Random.Range(0.06f, 0.1f);
         s.sway = Random.Range(0.03f, 0.09f);
         s.wobble = Random.Range(3f, 6f);
         s.phase = Random.Range(0f, 6.3f);

@@ -11,7 +11,7 @@ public class Fan : MonoBehaviour, IHasArt
     [SerializeField, Min(0.5f)] float width = 2.4f;
     [Tooltip("Rise speed (blowing up) or drift speed (blowing sideways).")]
     [SerializeField] float speed = 7f;
-    [Tooltip("How quickly an updraft gets a player to full speed. Must beat gravity (about 30).")]
+    [Tooltip("How quickly the air gets a player to full speed (up, or along a side wind). An updraft's must beat gravity (about 30).")]
     [SerializeField] float lift = 70f;
     [Tooltip("Optional sprites that stream along the air so it can be seen.")]
     [SerializeField] Transform[] streaks;
@@ -33,6 +33,8 @@ public class Fan : MonoBehaviour, IHasArt
     [SerializeField, Min(0.01f)] float spinDownTime = 0.9f;
     [Tooltip("Motion blur across each blade at full speed, as a fraction of the blade picture's height.")]
     [SerializeField, Range(0f, 0.5f)] float maxBlur = 0.3f;
+
+    const float SideWindSink = 1.5f; // how fast a player sinks while a side wind carries them
 
     public bool IsPowered
     {
@@ -142,7 +144,17 @@ public class Fan : MonoBehaviour, IHasArt
                 v.y = Mathf.MoveTowards(v.y, speed * Mathf.Sign(Dir.y), lift * Time.fixedDeltaTime);
                 body.linearVelocity = v;
             }
-            else player.SetWind(speed * Mathf.Sign(Dir.x));
+            else
+            {
+                // Sideways: the player drifts with the wind, is shoved up to its speed (at the same rate an
+                // updraft lifts) and held up, only sinking slowly, so the fan carries them along its air.
+                float wind = speed * Mathf.Sign(Dir.x);
+                player.SetWind(wind);
+                var v = body.linearVelocity;
+                if (v.x * Mathf.Sign(wind) < Mathf.Abs(wind)) v.x = Mathf.MoveTowards(v.x, wind, lift * Time.fixedDeltaTime);
+                if (v.y < -SideWindSink) v.y = Mathf.MoveTowards(v.y, -SideWindSink, lift * Time.fixedDeltaTime);
+                body.linearVelocity = v;
+            }
         }
     }
 
