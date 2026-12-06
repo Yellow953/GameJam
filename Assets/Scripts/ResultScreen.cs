@@ -47,7 +47,7 @@ public class ResultScreen : MonoBehaviour
 
     void Awake()
     {
-        Add("Retry", LevelScene);
+        Add("Play Again", LevelScene); // first, and selected to start with
         Add("Main Menu", menuScene);
 
         // A random line, never the same one twice in a row.
