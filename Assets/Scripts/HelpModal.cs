@@ -20,8 +20,8 @@ public class HelpModal : IDisposable
         },
         new[]
         {
-            "Each player uses their own controller.",
-            "Move: left stick or d-pad\nJump: Square (X on Xbox)\n+ dash: Cross (A) or R1\n- double jump: Cross (A) in the air",
+            "The first controller plays with the arrows (-), the second with W A D (+).",
+            "Move: left stick or d-pad\nJump: Cross (A on Xbox); again in the air to double jump (-)\n+ dash: Square (X on Xbox) or R1",
             "Menus: stick or d-pad pick, Cross (A) confirm, Circle (B) back",
             "In a level: Start pause, Select this guide",
         },

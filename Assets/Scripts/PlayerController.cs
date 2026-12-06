@@ -257,8 +257,8 @@ public class PlayerController : MonoBehaviour, IHasArt
 
         wire = target;
         Tip.Show("wire", ability == PlayerAbility.Dash
-            ? "Riding a wire! You travel back and forth along it. Dash (Left Shift / Cross) to jump off."
-            : "Riding a wire! You travel back and forth along it. Jump (Up / Square) to get off.");
+            ? "Riding a wire! You travel back and forth along it. Dash (Left Shift / Square) to jump off."
+            : "Riding a wire! You travel back and forth along it. Jump (Up / Cross) to get off.");
         wireDistance = target.ClosestDistance(body.position);
         wireHeading = wireDistance < target.Length * 0.5f ? 1f : -1f; // head for the far end first
         dashTimer = 0f;
@@ -344,9 +344,7 @@ public class PlayerController : MonoBehaviour, IHasArt
     {
         var kb = Keyboard.current;
         var pad = Pad;
-        return (kb != null && kb[keys.jump].wasPressedThisFrame) || (pad != null && (pad.buttonWest.wasPressedThisFrame
-            // Double jump is that player's special move, so it's on Cross too.
-            || (ability == PlayerAbility.DoubleJump && pad.buttonSouth.wasPressedThisFrame)));
+        return (kb != null && kb[keys.jump].wasPressedThisFrame) || (pad != null && pad.buttonSouth.wasPressedThisFrame);
     }
 
     bool AbilityPressed()
@@ -354,6 +352,6 @@ public class PlayerController : MonoBehaviour, IHasArt
         var kb = Keyboard.current;
         var pad = Pad;
         return (kb != null && keys.ability != Key.None && kb[keys.ability].wasPressedThisFrame)
-            || (pad != null && (pad.buttonSouth.wasPressedThisFrame || pad.rightShoulder.wasPressedThisFrame));
+            || (pad != null && (pad.buttonWest.wasPressedThisFrame || pad.rightShoulder.wasPressedThisFrame));
     }
 }

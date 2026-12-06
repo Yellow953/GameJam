@@ -1230,7 +1230,7 @@ MonoBehaviour:
     right: 62
     jump: 63
     ability: 52
-  gamepadIndex: 1
+  gamepadIndex: 0
   moveSpeed: 6
   groundAcceleration: 60
   airAcceleration: 35
@@ -5107,7 +5107,7 @@ MonoBehaviour:
     right: 18
     jump: 37
     ability: 51
-  gamepadIndex: 0
+  gamepadIndex: 1
   moveSpeed: 6
   groundAcceleration: 60
   airAcceleration: 35
