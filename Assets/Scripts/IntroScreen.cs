@@ -3,8 +3,8 @@ using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.Video;
 
-// Title screen from the menu art (Resources/Menu, from menu.psd): Start (the tutorial, which leads into
-// Level 1) and Quit. Click or hover a button, or pick with W/S, arrows, d-pad or left stick and confirm
+// Title screen from the menu art (Resources/Menu, from menu.psd and menu 2.psd): Start (the tutorial, which
+// leads into Level 1), Levels (pick a level from numbered squares) and Quit. Click or hover a button, or pick with W/S, arrows, d-pad or left stick and confirm
 // with Space / Enter / Cross. Drawn with OnGUI (see MenuArt).
 // The first time the game opens, the intro video (StreamingAssets/IntroVideo.mp4) plays before the menu.
 // Any key, click or button skips it. Coming back to the menu later doesn't replay it.
@@ -19,9 +19,12 @@ public class IntroScreen : MonoBehaviour
     static readonly Vector2 CanvasSize = new(1920f, 1080f);
     static readonly Rect TitleGlow = new(316, 129, 1279, 264), Title = new(385, 208, 1146, 99);
     // Button and label rects are scaled by ButtonScale around the button centre, then the buttons are stacked.
-    static readonly Rect[] Buttons = { Shrink(new(608, 484, 705, 199), 520), Shrink(new(714, 758, 520, 147), 690), Shrink(new(714, 758, 520, 147), 860) };
+    // The Levels button from menu 2.psd has its label drawn in, so it is placed by its own size. (Declared
+    // before Buttons, which uses it: static fields are set in order.)
+    static readonly Rect LevelsButton = Shrink(new(643, 603, 634, 179), 690);
+    static readonly Rect[] Buttons = { Shrink(new(608, 484, 705, 199), 520), LevelsButton, Shrink(new(714, 758, 520, 147), 860) };
     static readonly Rect[] Labels = { Shrink(new(679, 523, 558, 115), 520, new(608, 484, 705, 199)), default, Shrink(new(825, 785, 295, 104), 860, new(714, 758, 520, 147)) };
-    static readonly string[] ButtonArt = { "MenuStartButton", "MenuQuitButton", "MenuQuitButton" }, LabelArt = { "MenuStartLabel", null, "MenuQuitLabel" };
+    static readonly string[] ButtonArt = { "MenuStartButton", "MenuLevelsButton", "MenuQuitButton" }, LabelArt = { "MenuStartLabel", null, "MenuQuitLabel" };
 
     // Scales a rect about its parent button's centre and moves that centre to centreY.
     static Rect Shrink(Rect r, float centreY, Rect? parent = null, float? centreX = null)
@@ -33,23 +36,26 @@ public class IntroScreen : MonoBehaviour
         return new Rect(c.x + offset.x - size.x * 0.5f, c.y + offset.y - size.y * 0.5f, size.x, size.y);
     }
 
-    // Level picker: the same art, a grid of buttons (6 levels, then Back). Scenes must be in the Build Settings list.
-    static readonly string[] LevelScenes = { "Level0", "Level1", "Level2", "Level3", "Level4", "Level5" };
-    static readonly string[] LevelLabels = { "MenuTutorialLabel", "MenuLevel1Label", "MenuLevel2Label", "MenuLevel3Label", "MenuLevel4Label", "MenuLevel5Label", "MenuBackLabel" };
+    // Level picker (menu 2.psd): a row of numbered squares, Level 1 to 5, then Back below. The tutorial is
+    // Start. Scenes must be in the Build Settings list.
+    static readonly string[] LevelScenes = { "Level1", "Level2", "Level3", "Level4", "Level5" };
     static readonly Rect[] LevelButtons = BuildLevelButtons();
-    const string ButtonSource = "MenuQuitButton";
+    const int BackOption = 5;
     bool pickingLevel;
+    int lastSquare;
 
+    // The squares where menu 2.psd has them (247 x 228, top at 385, from x 126 to 1856), evenly spaced;
+    // Back is a Quit-style button under them.
     static Rect[] BuildLevelButtons()
     {
-        var quit = new Rect(714, 758, 520, 147);
-        var rects = new Rect[LevelLabels.Length];
-        for (int i = 0; i < rects.Length; i++)
+        var rects = new Rect[LevelScenes.Length + 1];
+        const float first = 126f + 247f * 0.5f, last = 1856f - 247f * 0.5f;
+        for (int i = 0; i < LevelScenes.Length; i++)
         {
-            float x = i < 6 ? (i % 2 == 0 ? 960f - 170f : 960f + 170f) : 960f;
-            float y = i < 6 ? 520f + (i / 2) * 120f : 900f;
-            rects[i] = Shrink(quit, y, null, x);
+            float x = Mathf.Lerp(first, last, i / (LevelScenes.Length - 1f));
+            rects[i] = new Rect(x - 247f * 0.5f, 385f, 247f, 228f);
         }
+        rects[BackOption] = Shrink(new(714, 758, 520, 147), 860);
         return rects;
     }
 
@@ -119,16 +125,18 @@ public class IntroScreen : MonoBehaviour
         var kb = Keyboard.current;
         var pad = Gamepad.current;
 
-        int move = 0;
+        int move = 0, sideways = 0;
         bool confirm = false;
         if (kb != null)
         {
             if (kb.wKey.wasPressedThisFrame || kb.upArrowKey.wasPressedThisFrame) move = -1;
             if (kb.sKey.wasPressedThisFrame || kb.downArrowKey.wasPressedThisFrame) move = 1;
+            if (kb.aKey.wasPressedThisFrame || kb.leftArrowKey.wasPressedThisFrame) sideways = -1;
+            if (kb.dKey.wasPressedThisFrame || kb.rightArrowKey.wasPressedThisFrame) sideways = 1;
             confirm = kb.spaceKey.wasPressedThisFrame || kb.enterKey.wasPressedThisFrame;
             if (kb.escapeKey.wasPressedThisFrame)
             {
-                if (pickingLevel) selected = LevelScenes.Length; // Esc jumps to Back; confirm to leave
+                if (pickingLevel) selected = BackOption; // Esc jumps to Back; confirm to leave
                 else selected = QuitOption; // Esc jumps to Quit; confirm to leave
             }
         }
@@ -136,20 +144,28 @@ public class IntroScreen : MonoBehaviour
         {
             if (pad.dpad.up.wasPressedThisFrame) move = -1;
             if (pad.dpad.down.wasPressedThisFrame) move = 1;
+            if (pad.dpad.left.wasPressedThisFrame) sideways = -1;
+            if (pad.dpad.right.wasPressedThisFrame) sideways = 1;
 
             // One step per push of the stick.
-            float y = pad.leftStick.ReadValue().y;
-            if (!stickHeld && Mathf.Abs(y) > 0.5f) move = y > 0f ? -1 : 1;
-            stickHeld = Mathf.Abs(y) > 0.3f;
+            var stick = pad.leftStick.ReadValue();
+            if (!stickHeld && Mathf.Abs(stick.y) > 0.5f) move = stick.y > 0f ? -1 : 1;
+            else if (!stickHeld && Mathf.Abs(stick.x) > 0.5f) sideways = stick.x > 0f ? 1 : -1;
+            stickHeld = stick.magnitude > 0.3f;
 
             confirm |= pad.buttonSouth.wasPressedThisFrame || pad.startButton.wasPressedThisFrame;
         }
 
         if (pickingLevel)
         {
-            // Grid of two columns, then Back: up/down jump a row.
-            int target = selected == 6 ? (move < 0 ? 4 : 6) : Mathf.Clamp(selected + move * 2, 0, 6);
-            if (move != 0) selected = target;
+            // Left/right along the squares, down to Back and up again to the square last picked.
+            if (selected < BackOption)
+            {
+                if (sideways != 0) lastSquare = selected = (selected + sideways + BackOption) % BackOption;
+                if (move > 0) selected = BackOption;
+            }
+            else if (move < 0) selected = lastSquare;
+            move += sideways;
         }
         else selected = (selected + move + OptionCount) % OptionCount;
         if (move != 0) Audio.UiMove();
@@ -161,12 +177,12 @@ public class IntroScreen : MonoBehaviour
         Audio.UiClick();
         if (pickingLevel)
         {
-            if (option < LevelScenes.Length) SceneManager.LoadScene(LevelScenes[option]);
+            if (option < BackOption) SceneManager.LoadScene(LevelScenes[option]);
             else { pickingLevel = false; selected = LevelsOption; }
             return;
         }
         if (option == StartOption) SceneManager.LoadScene(startScene);
-        else if (option == LevelsOption) { pickingLevel = true; selected = 0; }
+        else if (option == LevelsOption) { pickingLevel = true; selected = lastSquare = 0; }
         else Quit();
     }
 
@@ -195,13 +211,24 @@ public class IntroScreen : MonoBehaviour
         for (int i = 0; i < buttons.Length; i++)
         {
             var area = canvas.Place(buttons[i]);
-            if (Event.current.type == EventType.MouseMove && area.Contains(Event.current.mousePosition)) selected = i;
+            if (Event.current.type == EventType.MouseMove && area.Contains(Event.current.mousePosition))
+            {
+                selected = i;
+                if (pickingLevel && i < BackOption) lastSquare = i;
+            }
             // The selected button a little bigger, the other a little darker.
             float grow = i == selected ? 1.06f : 1f, brightness = i == selected ? 1f : 0.75f;
-            string button = pickingLevel ? ButtonSource : ButtonArt[i];
-            MenuArt.Draw(button, canvas.Place(buttons[i], grow), brightness);
-            if (pickingLevel || LabelArt[i] == null) DrawCentred(pickingLevel ? LevelLabels[i] : "MenuLevelsLabel", canvas.Place(buttons[i], grow), brightness);
-            else MenuArt.Draw(LabelArt[i], canvas.Place(Labels[i], grow), brightness);
+            if (pickingLevel)
+            {
+                // The squares have their number drawn in; Back is a Quit-style button with its label.
+                MenuArt.Draw(i < BackOption ? "MenuLevelSquare" + (i + 1) : "MenuQuitButton", canvas.Place(buttons[i], grow), brightness);
+                if (i == BackOption) DrawCentred("MenuBackLabel", canvas.Place(buttons[i], grow), brightness);
+            }
+            else
+            {
+                MenuArt.Draw(ButtonArt[i], canvas.Place(buttons[i], grow), brightness);
+                if (LabelArt[i] != null) MenuArt.Draw(LabelArt[i], canvas.Place(Labels[i], grow), brightness);
+            }
             if (GUI.Button(area, GUIContent.none, GUIStyle.none)) Choose(i);
         }
     }
