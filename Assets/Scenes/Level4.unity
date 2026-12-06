@@ -397,7 +397,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Laser
   length: 36.4
   thickness: 0.2
-  offTime: 2.4
+  offTime: 3.6
   warnTime: 0.8
   onTime: 0.8
   startOffset: 0
@@ -594,6 +594,7 @@ MonoBehaviour:
   pickupRadius: 0.7
   plugRadius: 0.7
   unplugRadius: 1
+  syncWindow: 1
   holdOffset: {x: 0.45, y: -0.05}
 --- !u!1 &127127555
 GameObject:
@@ -2133,7 +2134,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Laser
   length: 19.199999
   thickness: 0.6
-  offTime: 4
+  offTime: 6
   warnTime: 1
   onTime: 3
   startOffset: 0
@@ -7136,14 +7137,16 @@ MonoBehaviour:
   menuScene: Intro
   nextScene: Level5
   completeMessage: Level 4 complete!
-  winScene: Win
   loseScene: Lose
   backgroundProp: Wheel
   resultDelay: 0.4
+  winPopupDelay: 4.5
+  collideDelay: 0.6
   glueDistance: 0.1
   hints:
   - 'New: lasers. They flicker before they fire, so time your run.'
-  - 'Your plug is on the other side: a button opens the box across from it. + on the middle wire switches the fan on.'
+  - 'Your plug is on the other side: a button opens the box across from it. + on
+    the middle wire switches the fan on.'
 --- !u!4 &1387274712
 Transform:
   m_ObjectHideFlags: 0
@@ -10511,6 +10514,7 @@ MonoBehaviour:
   pickupRadius: 0.7
   plugRadius: 0.7
   unplugRadius: 1
+  syncWindow: 1
   holdOffset: {x: 0.45, y: -0.05}
 --- !u!4 &2112383656
 Transform:
