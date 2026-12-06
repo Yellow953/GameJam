@@ -69,7 +69,9 @@ public class PlayerController : MonoBehaviour, IHasArt
     // The character drawing in place of the plain circle: Lola for "+" (dash), Billy for "-" (double
     // jump), standing on the bottom of the circle. Only the look changes; the circle still collides.
     // Both are drawn at the same scale (Billy's hat makes him a little taller).
-    const float CharacterUnitsPerPixel = 1.15f / 856f; // Lola's picture is 856 px tall: 1.15 units
+    // Both pictures are the same 128 x 128 square (ready for sprite sheets), feet on the bottom row, about
+    // twice their size on a 1080p screen. Lola is 117 px tall in hers: 1.15 units.
+    const float CharacterUnitsPerPixel = 1.15f / 117f;
     SpriteRenderer art, plain;
     Color plainColor;
 
@@ -79,7 +81,7 @@ public class PlayerController : MonoBehaviour, IHasArt
         var texture = Resources.Load<Texture2D>(drawing);
         plain = GetComponent<SpriteRenderer>();
         if (!texture || !plain) return;
-        var sprite = ArtSprites.Get(drawing, texture.height * CharacterUnitsPerPixel, new Vector2(0.5f, 4f / texture.height), byHeight: true);
+        var sprite = ArtSprites.Get(drawing, texture.height * CharacterUnitsPerPixel, new Vector2(0.5f, 0f), byHeight: true);
         art = ArtLayer.Add(transform, plain);
         art.sprite = sprite;
         var c = GetComponent<CircleCollider2D>();
