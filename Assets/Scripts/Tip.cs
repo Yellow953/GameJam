@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // One-time hints that pop up the first time a player meets something new (a button, a wire, a laser...).
-// Remembered between runs in PlayerPrefs ("tip_<id>"). Shown one at a time at the bottom of the screen,
+// Each tip shows once per game launch (remembered in memory only, so it comes back next launch). Shown one at a time at the bottom of the screen,
 // drawn by LevelManager (placeholder OnGUI until there's real UI).
 public static class Tip
 {
@@ -10,16 +10,17 @@ public static class Tip
 
     static readonly Queue<(string id, string text)> queue = new();
     static readonly HashSet<string> queued = new();
+    static readonly HashSet<string> shown = new(); // survives level loads, gone when the game closes
     static string current;
     static float remaining;
     static GUIStyle style;
     static PlayerController[] players;
     static float bannerY = -1f; // picked once per tip, so it never jumps around
 
-    // Asks for a tip. Ignored if it was already shown, now or in an earlier run.
+    // Asks for a tip. Ignored if it was already shown, earlier this launch.
     public static void Show(string id, string text)
     {
-        if (PlayerPrefs.HasKey("tip_" + id) || !queued.Add(id)) return;
+        if (shown.Contains(id) || !queued.Add(id)) return;
         queue.Enqueue((id, text));
     }
 
@@ -35,8 +36,7 @@ public static class Tip
     // Forget everything that was shown, so the tips come back.
     public static void ForgetAll()
     {
-        foreach (var id in new[] { "button", "door", "elevator", "wire", "fan", "laser", "plugin", "pickup" })
-            PlayerPrefs.DeleteKey("tip_" + id);
+        shown.Clear();
         Reset();
     }
 
@@ -51,8 +51,7 @@ public static class Tip
             current = next.text;
             remaining = Seconds;
             bannerY = -1f;
-            PlayerPrefs.SetInt("tip_" + next.id, 1);
-            PlayerPrefs.Save();
+            shown.Add(next.id);
             Audio.Play("Notification", 0.5f);
         }
         if (Event.current.type == EventType.Repaint) remaining -= Time.unscaledDeltaTime;
