@@ -28,7 +28,7 @@ public class FanAirFx : MonoBehaviour
         public float along, across, speed, length, thickness, sway, wobble, phase;
     }
 
-    const float StreaksPerSecondPerUnit = 5f; // across the air's width
+    const float StreaksPerSecondPerUnit = 4f; // across the air's width
     const float StartAlong = 0.5f;            // just past the blades
     static Sprite soft;
 
@@ -108,7 +108,7 @@ public class FanAirFx : MonoBehaviour
             // stream stays visible nearly all the way and shows how far it reaches).
             float fadeIn = Mathf.Clamp01((s.along - StartAlong) / 0.8f);
             float fadeOut = Mathf.Clamp01((reach - (s.along - s.length * 0.5f)) / Mathf.Min(reach * 0.35f, 2.5f));
-            s.renderer.color = new Color(colour.r, colour.g, colour.b, Mathf.Min(1f, colour.a * 2.3f) * fadeIn * fadeOut * strength);
+            s.renderer.color = new Color(colour.r, colour.g, colour.b, Mathf.Min(1f, colour.a * 1.7f) * fadeIn * fadeOut * strength);
         }
     }
 
@@ -129,7 +129,7 @@ public class FanAirFx : MonoBehaviour
         s.across = Random.Range(-0.42f, 0.42f) * width;
         s.speed = fan.AirSpeed * Random.Range(0.85f, 1.25f);
         s.length = Random.Range(0.45f, 0.95f) * Mathf.Max(1f, fan.AirSpeed / 7f); // a faster fan, longer streaks
-        s.thickness = Random.Range(0.06f, 0.1f);
+        s.thickness = Random.Range(0.05f, 0.085f);
         s.sway = Random.Range(0.03f, 0.09f);
         s.wobble = Random.Range(3f, 6f);
         s.phase = Random.Range(0f, 6.3f);
