@@ -29,6 +29,8 @@ public class LevelManager : MonoBehaviour
     [SerializeField] float resultDelay = 0.4f;
     [Tooltip("On a win with a background landmark: seconds to admire it lit up, after it has faded in, before the win popup.")]
     [SerializeField] float propHoldSeconds = 2.5f;
+    [Tooltip("Extra seconds before the win popup on every win, to enjoy the moment (and the confetti).")]
+    [SerializeField] float winPopupExtraDelay = 2f;
     [Tooltip("Seconds the zap plays when the players touch, before the Lose scene loads.")]
     [SerializeField] float collideDelay = 0.6f;
     [Tooltip("Game over when the gap between the two players is this small (world units).")]
@@ -130,7 +132,7 @@ public class LevelManager : MonoBehaviour
         // A win is final: both players freeze where they are, so nobody can walk off and unplug.
         foreach (var player in players) player.Freeze(player.transform.position);
         // With a landmark in the background: let it fade to its lit drawing, hold a moment, then show the popup.
-        Invoke(nameof(ShowResult), prop ? prop.FadeSeconds + propHoldSeconds : resultDelay);
+        Invoke(nameof(ShowResult), (prop ? prop.FadeSeconds + propHoldSeconds : resultDelay) + winPopupExtraDelay);
     }
 
     bool ObjectiveMet()
